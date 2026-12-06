@@ -598,7 +598,7 @@ function fail(){
  renderBattle();
 }
 $("fight").onclick=()=>{if(fighting||totalDps()<=0)return;fighting=true;bossHp=G.bossHp(stage);bossT=G.bossTime;last=0;floatT=0;sfx("summon");renderBattle()};
-$("sortb").onclick=()=>{const g=board.filter(v=>v).sort((a,b)=>a-b);board=g.concat(Array(G.cells-g.length).fill(0));sel=-1;scrapAsk=-1;sfx("click");save();renderBattle()};
+$("sortb").onclick=()=>{const g=board.filter(v=>v).sort((a,b)=>b-a);board=g.concat(Array(G.cells-g.length).fill(0));sel=-1;scrapAsk=-1;sfx("click");save();renderBattle()};
 setInterval(tick,100);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();last=0});
 window.addEventListener("pagehide",save);
@@ -732,7 +732,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2214";
+const APPVER="2026.12.06-2219";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
