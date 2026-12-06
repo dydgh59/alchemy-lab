@@ -1,6 +1,6 @@
 // 서비스 워커: 오프라인 실행 + 업데이트. VERSION은 빌드 때 바뀐다.
-const VERSION="2026.12.06-1432";
-const CORE=["./","./index.html","./manifest.webmanifest","./questions.json","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
+const VERSION="2026.12.06-1652";
+const CORE=["./","./index.html","./manifest.webmanifest","./questions.json","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png","./assets/guns/g01.webp","./assets/guns/g02.webp","./assets/guns/g03.webp","./assets/guns/g04.webp","./assets/guns/g05.webp","./assets/guns/g06.webp","./assets/guns/g07.webp","./assets/guns/g08.webp","./assets/guns/g09.webp","./assets/guns/g10.webp","./assets/guns/g11.webp","./assets/guns/g12.webp","./assets/guns/g13.webp","./assets/guns/g14.webp","./assets/guns/g15.webp","./assets/guns/g16.webp","./assets/guns/g17.webp","./assets/guns/g18.webp","./assets/guns/g19.webp","./assets/guns/g20.webp","./assets/guns/g21.webp","./assets/guns/g22.webp","./assets/guns/g23.webp","./assets/guns/g24.webp","./assets/guns/g25.webp","./assets/guns/g26.webp","./assets/guns/g27.webp","./assets/guns/g28.webp","./assets/guns/g29.webp","./assets/guns/g30.webp"];
 const CACHE="alchemy-"+VERSION, RUNTIME="alchemy-runtime";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==RUNTIME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
