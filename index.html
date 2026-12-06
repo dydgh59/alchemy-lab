@@ -21,7 +21,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;color:var(--ink);font:16px/1.5 "Gothic A1",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;
- background:var(--bg);background-image:radial-gradient(circle at 50% 0,#22304a,transparent 70%)}
+ background:var(--bg) fixed;background-image:radial-gradient(ellipse 90% 45% at 50% 0,rgba(70,104,170,.35),transparent 70%),radial-gradient(ellipse 80% 40% at 50% 105%,rgba(242,184,75,.12),transparent 70%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48l-28 16M56 48l28 16' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1.2'/%3E%3C/svg%3E"),
+ linear-gradient(#182033,#10141e);background-attachment:fixed}
 button{font:inherit;color:inherit}
 img{-webkit-user-drag:none}
 .top{position:sticky;top:0;z-index:15;background:#141925;padding:8px max(4vw,12px) 0;box-shadow:0 8px 14px -8px rgba(0,0,0,.6);border-bottom:1px solid var(--line)}
@@ -43,11 +45,9 @@ button:focus-visible,.cell:focus-visible{outline:3px solid var(--glow);outline-o
 main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 /* ===== 전투장 ===== */
 .arena{position:relative;z-index:0;isolation:isolate;border-radius:16px;overflow:hidden;border:3px solid #4a3d2a;box-shadow:0 10px 24px -10px rgba(0,0,0,.7),inset 0 0 0 2px rgba(0,0,0,.4);
- background:linear-gradient(#9aa0a8 0%,#b9b2a6 46%,#a39684 62%,#7d6f5f 100%)}
-.arena::before{content:"";position:absolute;left:0;right:0;top:34%;height:34%;background:#8d8f95;opacity:.55;
- clip-path:polygon(0 70%,8% 40%,16% 58%,27% 22%,38% 52%,47% 30%,58% 60%,68% 18%,79% 48%,88% 32%,100% 55%,100% 100%,0 100%)}
-.arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(#7b6c5a,#5d5144);
- clip-path:polygon(0 18%,10% 8%,22% 16%,35% 4%,50% 14%,63% 6%,76% 15%,88% 5%,100% 12%,100% 100%,0 100%)}
+ background:#7d6f5f url("assets/v3/bg/a1.webp") center 62%/cover no-repeat}
+.arena::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.28),transparent 26%,transparent 70%,rgba(0,0,0,.22))}
+.arena::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;background:radial-gradient(ellipse 30% 5% at 26% 90%,rgba(0,0,0,.45),transparent 70%),radial-gradient(ellipse 22% 5% at 78% 90%,rgba(0,0,0,.5),transparent 70%)}
 .ahud{position:relative;z-index:6;padding:8px 10px 0;text-align:center}
 .gname{display:inline-flex;align-items:center;gap:6px;font:400 19px/1.1 "Jua";color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;
  background:linear-gradient(#5b1b1b,#3a1010);border:2px solid #9a7b4a;border-radius:10px;padding:3px 12px}
@@ -62,7 +62,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 .field{position:relative;z-index:3;height:178px;margin-top:-2px}
 #squad{position:absolute;left:0;top:0;bottom:0;width:62%}
 .sd{position:absolute;height:var(--h);width:calc(var(--h)*.62)}
-.sd .bd{position:absolute;left:0;bottom:0;height:100%;width:auto;z-index:2;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.sd .bd{position:absolute;left:0;bottom:0;height:100%;width:auto;z-index:2;filter:drop-shadow(0 0 1.2px rgba(255,240,220,.55)) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .sd .gn{position:absolute;z-index:1;left:calc(var(--h)*.30);top:calc(var(--h)*.29);width:calc(var(--h)*.42);transform:translateY(-50%);transform-origin:20% 50%}
 .sd .lv{position:absolute;z-index:3;left:calc(var(--h)*.08);top:calc(var(--h)*-.02);font:400 11px/1 "Jua";color:#fff;background:var(--gc);border-radius:6px;padding:2px 4px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
 .sd.idle{animation:bob 1.8s ease-in-out infinite}
@@ -614,7 +614,13 @@ const SFX={
 };
 function sfx(n,arg){if(!sfxOn)return;if(!ac())return;try{SFX[n]&&SFX[n](arg)}catch(e){}}
 // 총 게임용 효과음 추가
-SFX.shot=()=>{noise(0,.035,{vol:.022,freq:1800,q:1.2});tone(150,0,.03,{type:"square",vol:.008,to:90})};   // 연사용: 작고 짧게
+// 연사음: 발마다 따로 내지 않고 '드르륵' 한 줄기 소리를 반복 재생. 쏘는 동안만 켜지고 멈추면 부드럽게 줄어듦
+let RT=null;function rattleBuf(c){const sr=c.sampleRate,L=Math.floor(sr*.6),b=c.createBuffer(1,L,sr),d=b.getChannelData(0),gap=.075;let lp=0;
+ for(let k=0;k*gap<.6-1e-6;k++){const s0=Math.floor(k*gap*sr),a=.75+((k*37)%5)/16;for(let i=0;i<sr*.03&&s0+i<L;i++){const t=i/sr;lp+=.18*((Math.random()*2-1)-lp);d[s0+i]+=a*(lp*Math.exp(-t/.007)+.5*Math.sin(2*Math.PI*(95-900*t)*t)*Math.exp(-t/.012))}}
+ for(let i=0;i<L;i++)d[i]=Math.max(-1,Math.min(1,d[i]));return b}
+SFX.shot=()=>{const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rattleBuf(c);src.loop=true;
+  f.type="lowpass";f.frequency.value=1500;f.Q.value=.4;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.09,now+.06);src.connect(f).connect(g).connect(c.destination);src.start(now);RT={src,g,stop:0}}
+ clearTimeout(RT.stop);RT.stop=setTimeout(()=>{const r=RT;RT=null;if(!r)return;const t=AC.currentTime;r.g.gain.cancelScheduledValues(t);r.g.gain.setValueAtTime(r.g.gain.value,t);r.g.gain.linearRampToValueAtTime(0,t+.18);r.src.stop(t+.2)},320)};
 SFX.merge=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.05,.16,{type:"triangle",vol:.12}))};
 SFX.summon=()=>{noise(0,.18,{vol:.08,freq:800,to:3000,q:2});tone(520,.08,.12,{type:"triangle",vol:.1,to:1040})};
 SFX.scrap=()=>{for(let i=0;i<3;i++)noise(i*.05,.06,{vol:.1,freq:3500,q:5});SFX.coin()};
@@ -700,7 +706,7 @@ function drainQueue(){let moved=false;while(queue.length){const i=freeCell();if(
 function renderBattle(){
  const g=golemOf(stage);renderSquad();
  const gi=$("golem");if(gi.dataset.lv!==String(g.lv)){gi.dataset.lv=g.lv;gi.src=g.img;gi.alt=g.name;$("crk").style.setProperty("--gm",`url("${g.img}")`)}
- $("bname").textContent=`Lv.${stage} ${g.name}`;
+ $("bname").textContent=`Lv.${stage} ${g.name}`;{const bg=`assets/v3/bg/a${Math.min(5,Math.ceil(stage/20))}.webp`,ar=$("arena");if(ar.dataset.bg!==bg){ar.dataset.bg=bg;ar.style.backgroundImage=`url("${bg}")`}}
  $("bsub").textContent=stage>MAXROCK?"끝판 반복":"";
  updHp();
  const c=cost(),full=freeCell()<0;
@@ -804,7 +810,7 @@ function debris(n,big){const ar=$("arena"),T=$("golem");if(!ar||!T)return;const 
   d.style.setProperty("--c",DEB[i%3]);d.style.setProperty("--x",((big?-70:-40)+Math.random()*(big?140:60))+"px");d.style.setProperty("--y",(-(big?20:10)-Math.random()*(big?50:34))+"px");ar.appendChild(d);setTimeout(()=>d.remove(),1000)}}
 function cheer(){document.querySelectorAll("#squad .sd").forEach(m=>{const b=m.querySelector(".bd");if(!b||!+m.dataset.lv)return;b.src=`${A}sold/cheer.webp`;m.classList.remove("cheer");void m.offsetWidth;m.classList.add("cheer");
   setTimeout(()=>{m.classList.remove("cheer");b.src=`${A}sold/aim.webp`},1100)})}
-let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");setTimeout(()=>{t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")},180);if(volN++%2===0)sfx("shot")}
+let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");setTimeout(()=>{t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")},180);sfx("shot")}
 function floater(n){if($("v-battle").hidden){return}const r=$("arena"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(55+Math.random()*25)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);}
 // 개념 노트: 골렘 Lv.N을 부수면 N번째 노트(과목 번갈아). 이미 열렸으면 아직 안 열린 가장 앞 노트
 function nextNote(){const b=BOSSES[stage-1];return b&&!cleared[b.id]?b:BOSSES.find(x=>!cleared[x.id])}
@@ -1040,7 +1046,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-0248";
+const APPVER="2026.12.07-0812";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
