@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon2.png">
 <link rel="icon" href="icon2-192.png">
-<title>머지 배틀</title>
+<title>Merge Battle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap&text=%E2%9A%94%E2%9A%96%E2%9A%99%E2%9A%A1%E2%9B%91%E2%9B%BD%E2%9E%B0%EF%B8%8F%F0%9F%8C%80%F0%9F%8C%A1%F0%9F%8E%88%F0%9F%8E%89%F0%9F%8E%9A%F0%9F%8E%AF%F0%9F%8F%97%F0%9F%8F%AD%F0%9F%91%8F%F0%9F%91%91%F0%9F%92%89%F0%9F%92%A7%F0%9F%92%A8%F0%9F%92%BF%F0%9F%93%92%F0%9F%93%9A%F0%9F%93%9F%F0%9F%93%A2%F0%9F%93%B3%F0%9F%93%B7%F0%9F%94%81%F0%9F%94%87%F0%9F%94%8A%F0%9F%94%8C%F0%9F%94%92%F0%9F%94%97%F0%9F%94%A5%F0%9F%94%A7%F0%9F%94%A9%F0%9F%94%AB%F0%9F%94%AC%F0%9F%96%A5%F0%9F%97%9C%F0%9F%9A%A7%F0%9F%9B%A2%F0%9F%9B%A4%F0%9F%A4%96%F0%9F%A7%AF%F0%9F%A7%B0%F0%9F%A7%B2%F0%9F%A7%B7%F0%9F%AA%9B%F0%9F%AA%A8">
@@ -156,7 +156,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 <body>
 <header class="top">
  <div class="row">
-  <h1>🎯 머지 배틀</h1>
+  <h1>🎯 Merge Battle</h1>
   <div class="pill ammo" title="탄약"><i class="am"></i><b id="ammo">0</b></div>
   <button class="gear" id="gear" aria-label="설정">⚙</button>
  </div>
@@ -714,7 +714,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2143";
+const APPVER="2026.12.06-2200";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
