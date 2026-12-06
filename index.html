@@ -221,7 +221,14 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 .gcard.lock img{filter:grayscale(1) brightness(.25) blur(2px)}
 .gcard.lock::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font:28px "Noto Color Emoji",sans-serif}
 .gcard small{display:block;text-align:center;font-size:11px;color:var(--mute);background:var(--paper);padding:2px}
-.rcard{border-radius:10px;padding:6px 4px 4px;text-align:center;border:2px solid rgba(255,255,255,.18);background:linear-gradient(160deg,var(--t1),var(--t2));position:relative}
+.rcard{border-radius:10px;padding:6px 4px 4px;text-align:center;border:2px solid color-mix(in srgb,var(--t1) 70%,#fff);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--t1) calc(100% - var(--sh,0%)),#fff),var(--t2) 85%);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.rcard.rg3{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 6px color-mix(in srgb,var(--t1) 60%,transparent)}
+.rcard.rg4{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 9px color-mix(in srgb,var(--t1) 75%,transparent)}
+.rcard.rg5{border-color:#ffe7a3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),0 0 12px rgba(255,190,80,.8)}
+.rcard.rg4::before,.rcard.rg5::before{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);animation:shine 3.2s linear infinite;pointer-events:none}
+.rcard.rg5::before{animation-duration:2.2s;background:linear-gradient(105deg,transparent 40%,rgba(255,250,220,.45) 50%,transparent 60%)}
+@keyframes shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.rcard.lock::before{display:none}.rcard.lock{filter:saturate(.35) brightness(.7)}
 .rcard img{width:72%;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
 .rcard .rl{position:absolute;left:4px;top:3px;font:400 11px/1 "Jua";color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:2px 4px}
 .rcard b{display:block;font:400 13px/1.2 "Jua";color:#fff;text-shadow:0 1px 2px #000;margin-top:2px}
@@ -1083,7 +1090,7 @@ function renderBdex(){
 }
 function renderRdex(){const got=Math.min(stage-1,MAXROCK);
  $("rdex").innerHTML=`<div class="chips" style="justify-content:flex-start;margin:0 0 12px"><span class="chip2">🗿 격파 ${got}/${MAXROCK}</span></div><div class="dgrid">`+
-  GOLEMS.map((n,i)=>{const g=golemOf(i+1),ok=i+1<stage,now=i+1===stage,tc=TIERC[g.t];return `<div class="rcard${ok||now?"":" lock"}${now?" now":""}" style="--t1:${tc[0]};--t2:${tc[1]}"><span class="rl">Lv.${i+1}</span><img src="${g.img}" alt="" loading="lazy"><b>${ok||now?esc(n):"???"}</b><small>${ok?`HP ${fmt(G.bossHp(i+1))}`:now?"지금 도전 중":"&nbsp;"}</small></div>`}).join("")+`</div>`}
+  GOLEMS.map((n,i)=>{const g=golemOf(i+1),ok=i+1<stage,now=i+1===stage,rg=Math.min(5,Math.ceil((i+1)/20)),gc=GRADES[rg-1],sh=((i%20)/19*14).toFixed(0);return `<div class="rcard rg${rg}${ok||now?"":" lock"}${now?" now":""}" style="--t1:${gc[1]};--t2:${gc[2]};--sh:${sh}%"><span class="rl">Lv.${i+1}</span><img src="${g.img}" alt="" loading="lazy"><b>${ok||now?esc(n):"???"}</b><small>${ok?`HP ${fmt(G.bossHp(i+1))}`:now?"지금 도전 중":"&nbsp;"}</small></div>`}).join("")+`</div>`}
 function setDex(m){dexMode=m;document.querySelectorAll("#dexsw .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.d===m));$("gdex").hidden=m!=="gun";$("rdex").hidden=m!=="rock";$("bdex").hidden=m!=="boss";if(m==="boss")renderBdex();else if(m==="rock")renderRdex();else renderGdex()}
 $("dexsw").addEventListener("click",ev=>{const c=ev.target.closest(".chip");if(c)setDex(c.dataset.d)});
 
@@ -1100,7 +1107,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-0843";
+const APPVER="2026.12.07-0850";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
