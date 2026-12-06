@@ -1,5 +1,5 @@
 // 서비스 워커: 오프라인 실행 + 업데이트. VERSION은 빌드 때 바뀐다.
-const VERSION="2026.12.06-1358";
+const VERSION="2026.12.06-1432";
 const CORE=["./","./index.html","./manifest.webmanifest","./questions.json","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 const CACHE="alchemy-"+VERSION, RUNTIME="alchemy-runtime";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))))});
