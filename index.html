@@ -51,18 +51,17 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .sm{position:relative;width:74px;height:84px;animation:bob 1.6s ease-in-out infinite}
 .sm:nth-child(2){animation-delay:-.5s}.sm:nth-child(3){animation-delay:-1s}
 @keyframes bob{50%{transform:translateY(-2px)}}
-.sm svg{position:absolute;left:0;bottom:0;width:40px;height:66px;overflow:visible}
-.sm svg *{stroke:#f4f1ea;stroke-width:3.2;stroke-linecap:round;fill:none}
-.sm svg .hd{fill:#1b1f27}
+.sm svg{position:absolute;left:0;bottom:0;width:46px;height:66px;overflow:visible}
 .sm .up{display:none}
-.sm .sg{position:absolute;left:22px;bottom:28px;width:54px;height:30px;object-fit:cover;object-position:50% 52%;border-radius:6px;
+.sm .sg{position:absolute;z-index:1;left:22px;bottom:19px;width:54px;height:30px;object-fit:cover;object-position:50% 46%;border-radius:6px;
  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 55% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 55% 55%,#000 55%,transparent 100%)}
-.sm .mz{position:absolute;left:68px;bottom:36px;width:14px;height:14px;border-radius:50%;opacity:0;background:radial-gradient(#fff,var(--fx) 45%,transparent 70%)}
+.sm .hand{position:absolute;z-index:2;left:42px;bottom:25px;width:7px;height:7px;border-radius:50%;background:#f2c9a0;box-shadow:-5px 1px 0 2px #5b6b3a}
+.sm .mz{position:absolute;z-index:2;left:72px;bottom:27px;width:14px;height:14px;border-radius:50%;opacity:0;background:radial-gradient(#fff,var(--fx) 45%,transparent 70%)}
 .sm.rec .sg{animation:recoil .14s}.sm.rec .mz{animation:mz .14s}
 @keyframes recoil{50%{transform:translateX(-4px) rotate(-4deg)}}
 @keyframes mz{0%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(.6)}}
 .sm.cheer{animation:cheer .35s ease-in-out 3}
-.sm.cheer .arm,.sm.cheer .sg{display:none}.sm.cheer .up{display:inline}
+.sm.cheer .arm,.sm.cheer .sg,.sm.cheer .hand{display:none}.sm.cheer .up{display:inline}
 @keyframes cheer{50%{transform:translateY(-12px)}}
 .pj{position:absolute;z-index:3;pointer-events:none;width:8px;height:4px;border-radius:3px;background:var(--fx);box-shadow:0 0 6px var(--fx);animation:fly .26s linear forwards}
 .pj.t2{width:11px;height:4px}.pj.t3{width:22px;height:3px;background:linear-gradient(90deg,transparent,var(--fx))}
@@ -274,7 +273,7 @@ const gname=lv=>`Lv.${lv} ${GUNS[lv-1]}`;
 // ===== 수치(임시값, 여기 한 곳에서 조정) =====
 const G={cells:24,startAmmo:30,startGuns:4,
  dps:lv=>2*Math.pow(2.2,lv-1),                  // 총 레벨별 초당 피해
- bossHp:s=>Math.round(300*Math.pow(1.40,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
+ bossHp:s=>Math.round(300*Math.pow(1.43,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
  killAmmo:s=>2+s,                             // 보스 처치 탄약
  bossTime:30,                                    // 보스 제한 시간(초). 못 잡으면 체력이 다시 차고 같은 보스에 재도전
  summonCost:cap=>10+5*(cap-1),                   // 소환 비용(소환 상한이 오를수록 비싸짐)
@@ -554,7 +553,7 @@ function renderBattle(){
  const need=G.bossHp(stage)/G.bossTime,dps0=totalDps();
  $("fight").disabled=fighting||dps0<=0;$("fight").innerHTML=fighting?"⚔️ 전투 중":`⚔️ ${fails?"재도전":"도전"}`;
  $("scost").innerHTML=`<i class="am"></i>${fmt(c)}`;$("summon").disabled=ammo<c||full;
- const lo=Math.max(1,cap()-G.summonSpan+1);
+ const lo=summonLo();
  $("binfo").innerHTML=`<span>소환 Lv.${lo}${cap()>lo?`~${cap()}`:""}</span><span>총 ${board.filter(v=>v).length} / ${G.cells}</span><span>필요 초당 피해 ${fmt(need)}</span><span>박살 보상 <i class="am"></i>${fmt(G.killAmmo(stage))}</span>${full?`<span style="color:var(--bad)">판이 꽉 찼어요. 합치거나 분해하세요</span>`:""}`;
  $("queue").innerHTML=queue.length?`<b>대기 ${queue.length}</b>`+queue.slice(0,12).map(lv=>`<img src="${gimg(lv)}" alt="${esc(gname(lv))}">`).join(""):"";
  renderBoard();renderSel();
@@ -596,7 +595,7 @@ $("selbar").addEventListener("click",ev=>{
   const lv=board[sel];if(lv>=10&&scrapAsk!==sel){scrapAsk=sel;renderSel();return}
   addAmmo(scrapValue(lv));board[sel]=0;sel=-1;scrapAsk=-1;sfx("scrap");drainQueue();save();renderBattle();toast(`${gname(lv)}을(를) 분해했어요`)}
 });
-function rollLevel(){const c=cap(),lo=Math.max(1,c-G.summonSpan+1);let sum=0;const w=[];for(let k=lo;k<=c;k++){const x=Math.pow(G.summonDecay,k-lo);w.push(x);sum+=x}
+function rollLevel(){const c=cap(),lo=summonLo();let sum=0;const w=[];for(let k=lo;k<=c;k++){const x=Math.pow(G.summonDecay,k-lo);w.push(x);sum+=x}
  let r=Math.random()*sum;for(let k=0;k<w.length;k++){r-=w[k];if(r<=0)return lo+k}return lo}
 $("summon").onclick=()=>{const c=cost();if(ammo<c||freeCell()<0)return;addAmmo(-c);const lv=rollLevel();popCell=gainGun(lv);sel=-1;sfx("summon");save();renderBattle()};
 // 자동 사격: 화면이 열려 있을 때만. 꺼져 있던 시간은 계산하지 않음(방치형 아님)
@@ -615,13 +614,21 @@ function tick(){
 // ===== 졸라맨 사격대 =====
 const FX=["#ffd23f","#ff9d2e","#4dd2ff","#c77dff","#ffcf3d","#ffffff"];   // 총 레벨 구간(1~5, 6~10 …)별 탄 색
 const tierOf=lv=>Math.min(6,Math.ceil(lv/5));
-const SM_SVG='<svg viewBox="0 0 40 66"><circle class="hd" cx="16" cy="9" r="7"/><path d="M16 16 V40 M16 40 L9 63 M16 40 L24 63"/><path class="arm" d="M16 24 L32 30 M16 26 L30 35"/><path class="up" d="M16 24 L6 8 M16 24 L27 8"/></svg>';
+const SM_SVG='<svg viewBox="0 0 46 66">'+
+ '<rect x="11" y="50" width="7" height="12" rx="3" fill="#47552c"/><rect x="21" y="50" width="7" height="12" rx="3" fill="#47552c"/>'+   // 다리
+ '<rect x="9" y="60" width="10" height="5" rx="2" fill="#2a2a2a"/><rect x="20" y="60" width="11" height="5" rx="2" fill="#2a2a2a"/>'+  // 군화
+ '<rect x="8" y="30" width="22" height="23" rx="7" fill="#5b6b3a"/><rect x="8" y="45" width="22" height="3" fill="#3b4524"/><circle cx="14" cy="38" r="1.6" fill="#3b4524"/><circle cx="24" cy="41" r="2" fill="#7a8a4f"/>'+  // 군복(무늬)
+ '<path class="arm" d="M12 34 Q20 40 28 36" stroke="#5b6b3a" stroke-width="6" stroke-linecap="round" fill="none"/>'+   // 뒷팔(개머리판 잡기)
+ '<g class="up"><path d="M10 33 L4 16" stroke="#5b6b3a" stroke-width="6" stroke-linecap="round"/><path d="M28 33 L35 16" stroke="#5b6b3a" stroke-width="6" stroke-linecap="round"/><circle cx="4" cy="14" r="3.5" fill="#f2c9a0"/><circle cx="35" cy="14" r="3.5" fill="#f2c9a0"/></g>'+
+ '<circle cx="19" cy="20" r="11" fill="#f2c9a0"/><circle cx="25" cy="21" r="1.8" fill="#222"/><circle cx="17" cy="24" r="2.2" fill="#ffb3a7" opacity=".7"/><path d="M23 26 q2 1.5 4 0" stroke="#7a4a3a" stroke-width="1.3" fill="none"/>'+  // 얼굴
+ '<path d="M6 19 Q7 5 19 5 Q32 5 33 19 Z" fill="#4e5d2f"/><rect x="5" y="17" width="30" height="4" rx="2" fill="#3e4a25"/><circle cx="14" cy="11" r="1.5" fill="#6b7d43"/><circle cx="24" cy="9" r="1.2" fill="#6b7d43"/>'+  // 헬멧
+ '</svg>';
 let smKey="";
 function renderShooters(){const top=board.filter(v=>v).sort((a,b)=>b-a).slice(0,3),k=top.join(",");if(k===smKey&&$("shooters").children.length===top.length)return;smKey=k;
- $("shooters").innerHTML=top.map(lv=>`<div class="sm" data-lv="${lv}" style="--fx:${FX[tierOf(lv)-1]}">${SM_SVG}<img class="sg" src="${gimg(lv)}" alt=""><i class="mz"></i></div>`).join("")}
+ $("shooters").innerHTML=top.map(lv=>`<div class="sm" data-lv="${lv}" style="--fx:${FX[tierOf(lv)-1]}">${SM_SVG}<img class="sg" src="${gimg(lv)}" alt=""><i class="hand"></i><i class="mz"></i></div>`).join("")}
 function shoot(){const ar=$("arena");if(!ar)return;const A=ar.getBoundingClientRect(),T=$("target").getBoundingClientRect(),tx=T.left-A.left+T.width/2,ty=T.top-A.top+T.height/2;
  [...ar.querySelectorAll(".sm")].forEach((m,i)=>setTimeout(()=>{m.classList.remove("rec");void m.offsetWidth;m.classList.add("rec");
-  const R=m.getBoundingClientRect(),x=R.left-A.left+70,y=R.bottom-A.top-43,t=tierOf(+m.dataset.lv),p=document.createElement("i");p.className="pj t"+t;p.style.setProperty("--fx",FX[t-1]);
+  const R=m.getBoundingClientRect(),x=R.left-A.left+74,y=R.bottom-A.top-34,t=tierOf(+m.dataset.lv),p=document.createElement("i");p.className="pj t"+t;p.style.setProperty("--fx",FX[t-1]);
   if(t>=5){const dx=tx-x,dy=ty-y;p.classList.add("beam");p.style.setProperty("--len",Math.hypot(dx,dy)+"px");p.style.setProperty("--ang",Math.atan2(dy,dx)+"rad")}
   else{p.style.setProperty("--dx",(tx-x-6)+"px");p.style.setProperty("--dy",(ty-y)+"px")}
   p.style.left=x+"px";p.style.top=y+"px";ar.appendChild(p);setTimeout(()=>{p.remove();debris(5,false)},t>=5?150:250);setTimeout(()=>p.remove(),400)},i*90))}
@@ -690,6 +697,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ovNew").class
 // ===== 퀴즈 =====
 let SUBJ=QB.meta.subjects;
 // 문제 레벨: level/tier 같은 값이 있으면 그 값, 없으면 difficulty, 그것도 없으면 1
+// 소환 최저 레벨: 상한 아래 5단계, 그리고 판의 최고 레벨보다 6 낮은 단계 중 높은 쪽(후반에 Lv.1부터 모으지 않게)
+function summonLo(){const c=cap(),mx=Math.max(0,...board);return Math.min(c,Math.max(1,c-G.summonSpan+1,mx-6))}
+// 정답 보상 총 레벨: 문제 레벨과 (소환 상한 - 6 + 문제 레벨의 절반) 중 높은 쪽. 어려운 문제일수록 상한에 가까운 총
+function rewardLv(q){const ql=qLevel(q);return Math.min(MAXLV,Math.max(ql,cap()-6+Math.ceil(ql/2)))}
 function qLevel(q){for(const k of ["level","tier","lv","gunLevel","grade","difficulty"]){const v=parseInt(q&&q[k],10);if(v>0)return Math.min(MAXLV,v)}return 1}
 const inSub=q=>!qsub||q.subject===qsub;
 const wrongQs=()=>QB.questions.filter(q=>wrong[q.id]);
@@ -712,7 +723,7 @@ function renderQuiz(){
  $("qstat").innerHTML=`<span>맞힌 문제 ${qstat.ok} / ${qstat.n}</span><span class="${streak>=3?"hot":""}">연속 정답 ${streak}</span><span>오답 복수 ${revenge}</span>`;
  const q=curQ;
  if(!q){$("qcard").innerHTML=qmode==="wrong"?`<div class="empty">${qsub?"이 과목엔 ":""}복수할 오답이 없어요 👏<br><button class="btn" id="qall" style="margin-top:12px">전체 문제 풀기</button></div>`:`<div class="empty">문제가 없어요</div>`;return}
- const sub=SUBJ.find(s=>s.id===q.subject),lv=qLevel(q),w=wrong[q.id];
+ const sub=SUBJ.find(s=>s.id===q.subject),lv=rewardLv(q),w=wrong[q.id];
  let h=`<div class="qmeta"><span>${esc(sub?sub.name:"")}</span>${q.topic?`<span>${esc(q.topic)}</span>`:""}<span>정답 보상 Lv.${lv} 총</span>${w?`<span class="rv">오답 ×${w.n} · 복수 Lv.${Math.min(MAXLV,lv+1)}~${Math.min(MAXLV,lv+2)}</span>`:""}</div>
  <p class="qq">${esc(q.question)}</p><div class="opts">`+q.choices.map((c,i)=>{let cl="";if(answered>=0){if(i===q.answer)cl="ok";else if(i===answered)cl="no"}
   return `<button class="opt ${cl}" data-i="${i}" ${answered>=0?"disabled":""}><b>${i+1}</b><span>${esc(c)}</span></button>`}).join("")+`</div>`;
@@ -731,7 +742,7 @@ $("qcard").addEventListener("click",ev=>{
  const q=curQ;answered=+o.dataset.i;qstat.n++;
  if(answered===q.answer){
   qstat.ok++;streak++;totalCorrect++;const rev=!!wrong[q.id],bonus=bonusFor(streak);
-  let lv=qLevel(q),a=G.correctAmmo(cap())+bonus;
+  let lv=rewardLv(q),a=G.correctAmmo(cap())+bonus;
   if(rev){lv=Math.min(MAXLV,lv+1+(Math.random()<.5?1:0));a+=G.revengeAmmo;revenge++;delete wrong[q.id]}
   const placed=gainGun(lv);popCell=placed;addAmmo(a);last2={ammo:a,bonus,rev,lv,placed};
   sfx("right");setTimeout(()=>sfx("coin"),250);
@@ -783,7 +794,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2229";
+const APPVER="2026.12.06-2236";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
