@@ -10,7 +10,7 @@
 <title>머지 배틀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap&text=%E2%9A%94%E2%9A%96%E2%9A%99%E2%9A%A1%E2%9B%91%E2%9B%BD%E2%9E%B0%EF%B8%8F%F0%9F%8C%80%F0%9F%8C%A1%F0%9F%8E%88%F0%9F%8E%89%F0%9F%8E%9A%F0%9F%8E%AF%F0%9F%8F%97%F0%9F%8F%AD%F0%9F%91%8F%F0%9F%91%91%F0%9F%92%89%F0%9F%92%A7%F0%9F%92%A8%F0%9F%92%BF%F0%9F%93%9A%F0%9F%93%9F%F0%9F%93%A2%F0%9F%93%B3%F0%9F%93%B7%F0%9F%94%81%F0%9F%94%87%F0%9F%94%8A%F0%9F%94%8C%F0%9F%94%92%F0%9F%94%97%F0%9F%94%A5%F0%9F%94%A7%F0%9F%94%A9%F0%9F%94%AB%F0%9F%94%AC%F0%9F%96%A5%F0%9F%97%9C%F0%9F%9A%A7%F0%9F%9B%A2%F0%9F%9B%A4%F0%9F%A4%96%F0%9F%A7%AF%F0%9F%A7%B0%F0%9F%A7%B2%F0%9F%A7%B7%F0%9F%AA%9B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap&text=%E2%9A%94%E2%9A%96%E2%9A%99%E2%9A%A1%E2%9B%91%E2%9B%BD%E2%9E%B0%EF%B8%8F%F0%9F%8C%80%F0%9F%8C%A1%F0%9F%8E%88%F0%9F%8E%89%F0%9F%8E%9A%F0%9F%8E%AF%F0%9F%8F%97%F0%9F%8F%AD%F0%9F%91%8F%F0%9F%91%91%F0%9F%92%89%F0%9F%92%A7%F0%9F%92%A8%F0%9F%92%BF%F0%9F%93%92%F0%9F%93%9A%F0%9F%93%9F%F0%9F%93%A2%F0%9F%93%B3%F0%9F%93%B7%F0%9F%94%81%F0%9F%94%87%F0%9F%94%8A%F0%9F%94%8C%F0%9F%94%92%F0%9F%94%97%F0%9F%94%A5%F0%9F%94%A7%F0%9F%94%A9%F0%9F%94%AB%F0%9F%94%AC%F0%9F%96%A5%F0%9F%97%9C%F0%9F%9A%A7%F0%9F%9B%A2%F0%9F%9B%A4%F0%9F%A4%96%F0%9F%A7%AF%F0%9F%A7%B0%F0%9F%A7%B2%F0%9F%A7%B7%F0%9F%AA%9B%F0%9F%AA%A8">
 <style>
 /* VOICE: 오답노트로 탄약을 모아 총을 합치는, 신나고 빠른 사격장
    IDEA: 위쪽은 사격장(보스 표적), 아래쪽은 총기 거치대(머지 판)
@@ -45,9 +45,16 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .range{position:relative;background:var(--range);color:#eef2f7;border-radius:18px;padding:14px 16px 16px;overflow:hidden;
  background-image:radial-gradient(circle at 50% 120%,rgba(242,184,75,.18),transparent 60%);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 .bossrow{display:flex;align-items:center;gap:14px}
-.target{position:relative;flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
- background:repeating-radial-gradient(circle,#e5484d 0 7px,#f4f1ea 7px 14px);box-shadow:0 0 0 4px #2a3040}
-.target span{font:44px/1 "Noto Color Emoji",sans-serif;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.target{position:relative;flex:none;width:84px;height:84px;display:grid;place-items:center}
+.rock{position:relative;width:calc(84px*var(--sz,1));height:calc(72px*var(--sz,1));border-radius:46% 54% 40% 60%/58% 48% 52% 42%;
+ background:radial-gradient(circle at 32% 28%,var(--l) 0 12%,var(--c) 45%,var(--d) 100%);box-shadow:inset -6px -8px 0 rgba(0,0,0,.22),0 6px 10px rgba(0,0,0,.45)}
+.rock::before,.rock::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .2s;
+ background:linear-gradient(115deg,transparent 46%,rgba(0,0,0,.55) 47% 49%,transparent 50%),linear-gradient(35deg,transparent 58%,rgba(0,0,0,.5) 59% 61%,transparent 62%)}
+.rock::after{background:linear-gradient(160deg,transparent 30%,rgba(0,0,0,.55) 31% 33%,transparent 34%),linear-gradient(70deg,transparent 20%,rgba(0,0,0,.5) 21% 23%,transparent 24%),linear-gradient(10deg,transparent 70%,rgba(0,0,0,.5) 71% 73%,transparent 74%)}
+.rock.c1::before,.rock.c2::before,.rock.c2::after{opacity:1}
+.rock .crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:22px/1 "Noto Color Emoji",sans-serif}
+.rock.glow{box-shadow:inset -6px -8px 0 rgba(0,0,0,.22),0 0 18px var(--l)}
+.mini{width:56px;height:48px;margin:6px auto 2px}
 .target.hit{animation:thit .18s}
 @keyframes thit{50%{transform:scale(.93) rotate(-3deg)}}
 .bname{font:400 22px/1.15 "Jua"}.bsub{font-size:13px;color:#b8c0cc}
@@ -79,7 +86,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .cell.mpop{animation:cpop .35s cubic-bezier(.2,1.6,.4,1)}
 .cell img[hidden]{display:none}
 @keyframes cpop{from{transform:scale(.4)}to{transform:scale(1)}}
-.cell.fire::after{content:"";position:absolute;right:6%;top:40%;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fff,#ffd23f 50%,transparent 70%);animation:flash .2s}
+.cell.fire::after{content:"";position:absolute;right:6%;top:40%;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fff,#ffd23f 50%,transparent 70%);animation:flash .25s forwards;opacity:0}
 @keyframes flash{from{opacity:1;transform:scale(1.4)}to{opacity:0;transform:scale(.6)}}
 .selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;min-height:48px}
 .selbar .btn{height:44px;font-size:16px}
@@ -143,7 +150,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .upd .btn{height:38px;font-size:15px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:380px){h1{font-size:19px}.pill{font-size:14px;padding:3px 9px}.target{width:66px;height:66px}.target span{font-size:34px}}
+@media(max-width:380px){h1{font-size:19px}.pill{font-size:14px;padding:3px 9px}.target{width:66px;height:66px}.target .rock{transform:scale(.8)}}
 </style>
 </head>
 <body>
@@ -163,20 +170,21 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 <main>
  <section id="v-battle">
   <div class="range" id="range">
-   <div class="bossrow"><div class="target" id="target"><span id="bemo"></span></div>
+   <div class="bossrow"><div class="target" id="target"><div class="rock" id="bemo"></div></div>
     <div><div class="bname" id="bname"></div><div class="bsub" id="bsub"></div></div></div>
    <div class="hp"><i id="hpbar"></i></div><div class="tm"><i id="tmbar"></i></div>
    <div class="hpt"><span id="hptxt"></span><span id="tmtxt"></span><span id="dpstxt"></span></div>
   </div>
   <div class="ctrl">
    <button class="btn" id="fight">⚔️ 도전</button>
+   <button class="btn alt" id="sortb" style="flex:0 0 auto">↕ 정렬</button>
    <button class="btn brass" id="summon">🔫 총기 소환 <small id="scost"></small></button>
   </div>
   <div class="info" id="binfo"></div>
   <div class="queue" id="queue"></div>
   <div class="board" id="board"></div>
   <div class="selbar" id="selbar"></div>
-  <p class="tip">같은 레벨 총 2개를 차례로 누르면 다음 레벨로 합쳐져요. 빈 칸을 누르면 옮겨지고, 판이 꽉 차면 총을 골라 분해하세요. ⚔️ 도전을 누르면 30초 동안 자동으로 사격해요. 시간 안에 잡으면 다음 보스로, 놓치면 체력이 다시 차고 재도전할 수 있어요. 다른 탭에 가 있는 동안은 전투가 멈춰요.</p>
+  <p class="tip">같은 레벨 총 2개를 차례로 누르면 다음 레벨로 합쳐져요. 빈 칸을 누르면 옮겨지고, 판이 꽉 차면 총을 골라 분해하세요. ⚔️ 도전을 누르면 30초 동안 1초마다 초당 피해만큼 돌을 때려요. 시간 안에 부수면 다음 돌로, 놓치면 체력이 다시 차고 재도전할 수 있어요. 다른 탭에 가 있는 동안은 전투가 멈춰요.</p>
  </section>
  <section id="v-quiz" hidden>
   <div class="chips" id="qmode"></div>
@@ -186,8 +194,8 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
  </section>
  <section id="v-wrong" hidden><div id="wrong"></div></section>
  <section id="v-dex" hidden>
-  <div class="chips" id="dexsw"><button class="chip" data-d="gun" aria-pressed="true">🔫 총기 도감</button><button class="chip" data-d="boss" aria-pressed="false">⚙️ 보스 도감</button></div>
-  <div id="gdex"></div><div id="bdex" hidden></div>
+  <div class="chips" id="dexsw"><button class="chip" data-d="gun" aria-pressed="true">🔫 총기 도감</button><button class="chip" data-d="rock" aria-pressed="false">🪨 돌멩이 도감</button><button class="chip" data-d="boss" aria-pressed="false">📒 개념 노트</button></div>
+  <div id="gdex"></div><div id="rdex" hidden></div><div id="bdex" hidden></div>
  </section>
 </main>
 <div class="ov" id="ovNew"><div class="pop" role="dialog" aria-modal="true" aria-labelledby="newT">
@@ -223,15 +231,15 @@ const gname=lv=>`Lv.${lv} ${GUNS[lv-1]}`;
 // ===== 수치(임시값, 여기 한 곳에서 조정) =====
 const G={cells:24,startAmmo:30,startGuns:4,
  dps:lv=>2*Math.pow(2.2,lv-1),                  // 총 레벨별 초당 피해
- bossHp:s=>Math.round(250*Math.pow(1.45,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
- killAmmo:s=>10+s*5,                             // 보스 처치 탄약
+ bossHp:s=>Math.round(300*Math.pow(1.28,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
+ killAmmo:s=>2+s,                             // 보스 처치 탄약
  bossTime:30,                                    // 보스 제한 시간(초). 못 잡으면 체력이 다시 차고 같은 보스에 재도전
  summonCost:cap=>10+5*(cap-1),                   // 소환 비용(소환 상한이 오를수록 비싸짐)
  capCorrect:12,                                  // 누적 정답 12개마다 소환 상한 +1
  summonSpan:5,summonDecay:.5,                    // 상한 아래 5단계에서 뽑힘, 높은 레벨일수록 확률 절반
  scrapRate:.5,                                   // 분해 환급 비율
- correctAmmo:cap=>5+cap,revengeAmmo:15,          // 정답 탄약, 오답 복수 추가 탄약
- streak:[[3,3],[5,6],[10,10]],                   // [연속 정답 수 이상, 추가 탄약]
+ correctAmmo:cap=>3,revengeAmmo:8,          // 정답 탄약, 오답 복수 추가 탄약
+ streak:[[3,1],[5,2],[10,4]],                   // [연속 정답 수 이상, 추가 탄약]
  migrate:{ticket:30,card:2}};                    // 예전 저장 이전: 뽑기권 1장=30, 카드 1장=2
 const UNITS=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"];
 function fmt(n){if(!isFinite(n))return "∞";if(n<10)return (Math.round(n*10)/10).toString();if(n<1000)return Math.round(n).toString();
@@ -463,7 +471,13 @@ function addAmmo(n){ammo+=n;$("ammo").textContent=fmt(ammo);const c=document.que
 const cap=()=>Math.min(MAXLV,1+Math.floor(totalCorrect/G.capCorrect));   // 소환 상한은 공부(누적 정답)로만 오른다
 const cost=()=>G.summonCost(cap());
 const totalDps=()=>board.reduce((a,v)=>a+(v?G.dps(v):0),0);
-const boss=()=>BOSSES[(stage-1)%BOSSES.length];
+// ===== 돌멩이 (Lv.1 ~ 100). 10가지 돌 × 10단계, 10단계마다 그 돌의 왕 =====
+const MATS=[["흙돌","#a58a6c","#7a5f45","#4d3a29"],["조약돌","#c4c9ce","#8e959c","#5a6067"],["사암","#ecc98f","#c99a5a","#8a6334"],["석회암","#f1ece0","#cfc7b2","#968c74"],["화강암","#e2d3cc","#b39f97","#6f5f59"],
+ ["현무암","#7a7f8a","#454a54","#202329"],["대리석","#ffffff","#e3e7ea","#a9b1b8"],["흑요석","#6b5f8f","#2a2540","#0d0b17"],["자수정","#e2b8ff","#9b59d0","#57268a"],["운석","#ffb27a","#6b4330","#2b1a12"]];
+const SIZES=["조각","돌멩이","덩어리","바위","큰 바위","거석","암벽","암반","산"];
+const MAXROCK=100;
+function rockOf(n){const k=Math.min(n,MAXROCK)-1,m=MATS[Math.floor(k/10)%10],sz=k%10;return {lv:k+1,name:sz===9?`${m[0]}의 왕`:`${m[0]} ${SIZES[sz]}`,king:sz===9,m,sz}}
+function rockHTML(r,cls){return `<div class="rock${cls||""}${r.king||r.m[0]==="운석"?" glow":""}" style="--l:${r.m[1]};--c:${r.m[2]};--d:${r.m[3]}${cls?"":`;--sz:${(.62+r.sz*.042).toFixed(3)}`}">${r.king?'<span class="crown">👑</span>':""}</div>`}
 const freeCell=()=>board.indexOf(0);
 const scrapValue=lv=>Math.max(1,Math.floor(cost()*Math.pow(2,lv-1)*G.scrapRate));
 // 새 총 획득: 빈 칸에 놓고, 판이 꽉 차면 대기열로
@@ -480,16 +494,17 @@ let popCell=-1;
 
 // ===== 전투 화면 =====
 function renderBattle(){
- const b=boss(),lap=Math.floor((stage-1)/BOSSES.length)+1;
- $("bemo").textContent=b.emo;$("bname").textContent=`${b.n}${b.fin?" 👑":""}`;
- $("bsub").textContent=`스테이지 ${stage}${lap>1?` · ${lap}회차`:""} · ${CHN[b.ch].replace(/^\d장 · /,"")}`;
+ const r=rockOf(stage);
+ $("target").innerHTML=rockHTML(r).replace('class="rock','id="bemo" class="rock');
+ $("bname").textContent=r.name;
+ $("bsub").textContent=`Lv.${stage}${stage>MAXROCK?" (끝판 반복)":""} · 돌멩이 도감 ${Math.min(stage-1,MAXROCK)} / ${MAXROCK}`;
  updHp();
  const c=cost(),full=freeCell()<0;
  const need=G.bossHp(stage)/G.bossTime,dps0=totalDps();
  $("fight").disabled=fighting||dps0<=0;$("fight").innerHTML=fighting?"⚔️ 전투 중":`⚔️ ${fails?"재도전":"도전"}`;
  $("scost").innerHTML=`<i class="am"></i>${fmt(c)}`;$("summon").disabled=ammo<c||full;
  const lo=Math.max(1,cap()-G.summonSpan+1);
- $("binfo").innerHTML=`<span>소환 Lv.${lo}${cap()>lo?`~${cap()}`:""}</span><span>총 ${board.filter(v=>v).length} / ${G.cells}</span><span>필요 초당 피해 ${fmt(need)}</span><span>보스 처치 <i class="am"></i>${fmt(G.killAmmo(stage))}</span>${full?`<span style="color:var(--bad)">판이 꽉 찼어요. 합치거나 분해하세요</span>`:""}`;
+ $("binfo").innerHTML=`<span>소환 Lv.${lo}${cap()>lo?`~${cap()}`:""}</span><span>총 ${board.filter(v=>v).length} / ${G.cells}</span><span>필요 초당 피해 ${fmt(need)}</span><span>박살 보상 <i class="am"></i>${fmt(G.killAmmo(stage))}</span>${full?`<span style="color:var(--bad)">판이 꽉 찼어요. 합치거나 분해하세요</span>`:""}`;
  $("queue").innerHTML=queue.length?`<b>대기 ${queue.length}</b>`+queue.slice(0,12).map(lv=>`<img src="${gimg(lv)}" alt="${esc(gname(lv))}">`).join(""):"";
  renderBoard();renderSel();
 }
@@ -513,7 +528,7 @@ function renderSel(){
  const lv=board[sel],v=scrapValue(lv);
  $("selbar").innerHTML=`<span><b>${esc(gname(lv))}</b> · 초당 ${fmt(G.dps(lv))}</span><button class="btn danger" id="scrap">${scrapAsk===sel?"정말 분해":"분해"} +<i class="am"></i>${fmt(v)}</button><button class="btn alt" id="unsel">취소</button>`;
 }
-function updHp(){const b=G.bossHp(stage),p=Math.max(0,bossHp)/b;$("hpbar").style.width=(p*100).toFixed(1)+"%";
+function updHp(){const b=G.bossHp(stage),p=Math.max(0,bossHp)/b;const rk=$("bemo");if(rk){rk.classList.toggle("c1",p<.67&&p>=.34);rk.classList.toggle("c2",p<.34)}$("hpbar").style.width=(p*100).toFixed(1)+"%";
  $("hptxt").textContent=`체력 ${fmt(Math.max(0,bossHp))} / ${fmt(b)}`;const tp=Math.max(0,bossT)/G.bossTime;$("tmbar").style.width=(tp*100).toFixed(1)+"%";$("tmbar").parentNode.classList.toggle("low",bossT<=10);$("tmtxt").textContent=`⏱ ${Math.ceil(Math.max(0,bossT))}초`;$("dpstxt").textContent=`초당 피해 ${fmt(totalDps())}`}
 $("board").addEventListener("click",ev=>{
  const c=ev.target.closest(".cell");if(!c)return;const i=+c.dataset.i;scrapAsk=-1;
@@ -534,37 +549,38 @@ function rollLevel(){const c=cap(),lo=Math.max(1,c-G.summonSpan+1);let sum=0;con
  let r=Math.random()*sum;for(let k=0;k<w.length;k++){r-=w[k];if(r<=0)return lo+k}return lo}
 $("summon").onclick=()=>{const c=cost();if(ammo<c||freeCell()<0)return;addAmmo(-c);const lv=rollLevel();popCell=gainGun(lv);sel=-1;sfx("summon");save();renderBattle()};
 // 자동 사격: 화면이 열려 있을 때만. 꺼져 있던 시간은 계산하지 않음(방치형 아님)
-let last=0,floatAcc=0,floatT=0,saveT=0;
+let last=0,floatT=0,saveT=0;
 function tick(){
  if(document.hidden){last=0;return}
  const now=performance.now(),dt=last?Math.min(.25,(now-last)/1000):0;last=now;if(!dt)return;
  if(!fighting||$("v-battle").hidden||$("ovNew").classList.contains("on")){last=0;return}   // 전투 탭을 보고 있을 때만 싸운다
- const d=totalDps();
- bossHp-=d*dt;bossT-=dt;floatAcc+=d*dt;floatT+=dt;saveT+=dt;
- if(bossHp<=0){kill();floatAcc=0;return}
- if(bossT<=0){fail();floatAcc=0;return}
- updHp();if(floatT>=.6){if(floatAcc>0)floater(floatAcc);floatAcc=0;floatT=0}
+ bossT-=dt;floatT+=dt;saveT+=dt;
+ if(floatT>=1){floatT-=1;const d=totalDps();bossHp-=d;if(d>0)floater(d)}   // 1초마다 초당 피해만큼 한 번에 깎는다
+ if(bossHp<=0){kill();return}
+ if(bossT<=0){fail();return}
+ updHp();
  if(saveT>=5){saveT=0;save()}
 }
 function floater(n){const r=$("range"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(18+Math.random()*60)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);
  const t=$("target");t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit");
- const guns=[...document.querySelectorAll("#board .cell.has")];if(guns.length){const g=guns[Math.floor(Math.random()*guns.length)];g.classList.remove("fire");void g.offsetWidth;g.classList.add("fire")}
+ const guns=[...document.querySelectorAll("#board .cell.has")];if(guns.length){const g=guns[Math.floor(Math.random()*guns.length)];g.classList.remove("fire");void g.offsetWidth;g.classList.add("fire");setTimeout(()=>g.classList.remove("fire"),300)}
  sfx("shot")}
 function kill(){
- const b=boss(),gain=G.killAmmo(stage),first=!cleared[b.id];
- if(first)cleared[b.id]=1;kills++;addAmmo(gain);stage++;bossHp=G.bossHp(stage);bossT=G.bossTime;fails=0;fighting=false;save();
- if(!$("v-battle").hidden){const k=document.createElement("div");k.className="kill";k.textContent=`${b.n} 격파!`;$("range").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("boom");setTimeout(()=>sfx("win"),250)}
- toast(first?`${b.n} 격파! 탄약 +${fmt(gain)} · 보스 도감에 개념 노트가 열렸어요`:`${b.n} 격파! 탄약 +${fmt(gain)}`,first?2600:1600);
+ const b=rockOf(stage),gain=G.killAmmo(stage),nb=BOSSES.find(x=>!cleared[x.id]),first=!!nb;
+ if(first)cleared[nb.id]=1;kills++;addAmmo(gain);stage++;bossHp=G.bossHp(stage);bossT=G.bossTime;fails=0;fighting=false;save();
+ if(!$("v-battle").hidden){const k=document.createElement("div");k.className="kill";k.textContent=`${b.name} 박살!`;$("range").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("boom");setTimeout(()=>sfx("win"),250)}
+ toast(first?`${b.name} 박살! 탄약 +${fmt(gain)} · 개념 노트 「${nb.n}」이(가) 열렸어요`:`${b.name} 박살! 탄약 +${fmt(gain)}`,first?2600:1600);
  renderBattle();
 }
 function fail(){
- const b=boss();fails++;bossHp=G.bossHp(stage);bossT=G.bossTime;fighting=false;save();
+ const b={n:rockOf(stage).name};fails++;bossHp=G.bossHp(stage);bossT=G.bossTime;fighting=false;save();
  const k=document.createElement("div");k.className="kill";k.style.color="#ff8a8a";k.textContent="시간 초과!";$("range").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("lose");
  const need=G.bossHp(stage)/G.bossTime,have=totalDps();
  toast(`${b.n}을(를) 놓쳤어요. 초당 피해 ${fmt(need)} 이상 필요해요 (지금 ${fmt(have)}). 총을 합치거나 퀴즈로 총을 얻어 보세요!`,3800);
  renderBattle();
 }
-$("fight").onclick=()=>{if(fighting||totalDps()<=0)return;fighting=true;bossHp=G.bossHp(stage);bossT=G.bossTime;last=0;sfx("summon");renderBattle()};
+$("fight").onclick=()=>{if(fighting||totalDps()<=0)return;fighting=true;bossHp=G.bossHp(stage);bossT=G.bossTime;last=0;floatT=0;sfx("summon");renderBattle()};
+$("sortb").onclick=()=>{const g=board.filter(v=>v).sort((a,b)=>a-b);board=g.concat(Array(G.cells-g.length).fill(0));sel=-1;scrapAsk=-1;sfx("click");save();renderBattle()};
 setInterval(tick,100);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();last=0});
 window.addEventListener("pagehide",save);
@@ -675,11 +691,14 @@ function renderGdex(){
 }
 function renderBdex(){
  const got=BOSSES.filter(b=>cleared[b.id]).length;
- $("bdex").innerHTML=`<p class="small" style="margin:0 0 12px">보스를 쓰러뜨리면 그 개념 노트가 열려요. ${got} / ${BOSSES.length}</p>`+[1,2,3,4].map(ch=>`<div class="chap"><h3>${CHN[ch]}</h3>`+BOSSES.filter(b=>b.ch===ch).map(b=>cleared[b.id]
+ $("bdex").innerHTML=`<p class="small" style="margin:0 0 12px">돌멩이를 하나 부술 때마다 개념 노트가 하나씩 열려요. ${got} / ${BOSSES.length}</p>`+[1,2,3,4].map(ch=>`<div class="chap"><h3>${CHN[ch]}</h3>`+BOSSES.filter(b=>b.ch===ch).map(b=>cleared[b.id]
   ?`<div class="note cnote"><h3><span class="be">${esc(b.emo)}</span> ${esc(b.n)}${b.fin?" 👑":""}</h3><ul>${b.note.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
-  :`<div class="note cnote lockd"><h3><span class="be">🔒</span> ${esc(b.n)}</h3><p class="small">쓰러뜨리면 개념 노트가 열려요.</p></div>`).join("")+`</div>`).join("");
+  :`<div class="note cnote lockd"><h3><span class="be">🔒</span> ${esc(b.n)}</h3><p class="small">돌멩이를 더 부수면 열려요.</p></div>`).join("")+`</div>`).join("");
 }
-function setDex(m){dexMode=m;document.querySelectorAll("#dexsw .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.d===m));$("gdex").hidden=m!=="gun";$("bdex").hidden=m!=="boss";if(m==="boss")renderBdex();else renderGdex()}
+function renderRdex(){const got=Math.min(stage-1,MAXROCK);
+ $("rdex").innerHTML=`<p class="small" style="margin:0 0 12px">돌멩이를 부술 때마다 하나씩 열려요. ${got} / ${MAXROCK}</p><div class="dgrid">`+
+  Array.from({length:MAXROCK},(_,i)=>{const r=rockOf(i+1),ok=i+1<stage,now=i+1===stage;return `<div class="dcard"${now?' style="border-color:var(--brass)"':""}>${ok||now?rockHTML(r," mini"):'<div class="rock mini" style="--l:#666;--c:#444;--d:#222;opacity:.35"></div>'}<b>${ok||now?esc(r.name):"???"}</b><small>Lv.${i+1}${ok?` · 체력 ${fmt(G.bossHp(i+1))}`:now?" · 지금 도전 중":""}</small></div>`}).join("")+`</div>`}
+function setDex(m){dexMode=m;document.querySelectorAll("#dexsw .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.d===m));$("gdex").hidden=m!=="gun";$("rdex").hidden=m!=="rock";$("bdex").hidden=m!=="boss";if(m==="boss")renderBdex();else if(m==="rock")renderRdex();else renderGdex()}
 $("dexsw").addEventListener("click",ev=>{const c=ev.target.closest(".chip");if(c)setDex(c.dataset.d)});
 
 // ===== 백업 =====
@@ -695,7 +714,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-1736";
+const APPVER="2026.12.06-2143";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
