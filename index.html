@@ -63,7 +63,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .btn{height:48px;border-radius:12px;border:0;padding:0 16px;font:400 18px "Jua","Noto Color Emoji";cursor:pointer;background:var(--ink);color:var(--bg)}
 .btn.brass{background:var(--brass);color:var(--brassd)}.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line)}.btn.danger{background:var(--bad);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.ctrl .btn{flex:1 1 140px}.ctrl .btn small{font-size:13px;opacity:.8}
+.ctrl .btn{flex:1 1 140px;white-space:nowrap}.ctrl .btn small{font-size:13px;opacity:.8}
 .info{font-size:13px;color:var(--mute);display:flex;gap:6px 14px;flex-wrap:wrap;margin:-2px 0 10px}
 .queue{display:flex;gap:6px;align-items:center;overflow-x:auto;margin-bottom:10px;min-height:0}
 .queue:empty{display:none}
@@ -438,7 +438,7 @@ function renderBattle(){
  updHp();
  const c=cost(),full=freeCell()<0;
  const need=G.bossHp(stage)/G.bossTime,dps0=totalDps();
- $("fight").disabled=fighting||dps0<=0;$("fight").innerHTML=fighting?"⚔️ 전투 중":`⚔️ ${fails?"재도전":"도전"} <small>${dps0>=need?"잡을 수 있어요":"화력 부족"}</small>`;
+ $("fight").disabled=fighting||dps0<=0;$("fight").innerHTML=fighting?"⚔️ 전투 중":`⚔️ ${fails?"재도전":"도전"}`;
  $("scost").innerHTML=`<i class="am"></i>${fmt(c)}`;$("summon").disabled=ammo<c||full;
  const lo=Math.max(1,cap()-G.summonSpan+1);
  $("binfo").innerHTML=`<span>소환 Lv.${lo}${cap()>lo?`~${cap()}`:""}</span><span>총 ${board.filter(v=>v).length} / ${G.cells}</span><span>필요 초당 피해 ${fmt(need)}</span><span>보스 처치 <i class="am"></i>${fmt(G.killAmmo(stage))}</span>${full?`<span style="color:var(--bad)">판이 꽉 찼어요. 합치거나 분해하세요</span>`:""}`;
@@ -647,7 +647,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-1727";
+const APPVER="2026.12.06-1728";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
