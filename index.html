@@ -396,8 +396,13 @@ function validQB(d){if(!d||!Array.isArray(d.questions)||!d.questions.length)retu
  if(d.meta&&d.meta.subjects&&!Array.isArray(d.meta.subjects))return "meta.subjects 형식이 맞지 않아요";return ""}
 const sameQ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // 불러온 문제를 QX에 합친다. 기본 문제와 내용까지 똑같은 문제는 건너뜀(기본 문제은행이 나중에 고쳐지면 그걸 따르도록)
+// 문제 글자(띄어쓰기·문장부호 무시)가 같으면 id가 달라도 같은 문제로 보고 건너뜀
+const qtext=q=>String(q.question||"").replace(/[\s.,?!·'"“”‘’()\[\]~\-]/g,"").toLowerCase();
 function mergeInto(d){const base=new Map(QB0.questions.map(q=>[q.id,q])),m=new Map(QX.questions.map(q=>[q.id,q]));let add=0,rep=0,same=0;
- for(const q of d.questions){if((base.has(q.id)&&sameQ(base.get(q.id),q))||(m.has(q.id)&&sameQ(m.get(q.id),q))){same++;continue}if(m.has(q.id)||base.has(q.id))rep++;else add++;m.set(q.id,q)}
+ const texts=new Map();[...base.values(),...m.values()].forEach(q=>texts.set(qtext(q),q.id));
+ for(const q of d.questions){if((base.has(q.id)&&sameQ(base.get(q.id),q))||(m.has(q.id)&&sameQ(m.get(q.id),q))){same++;continue}
+  const tid=texts.get(qtext(q));if(tid!==undefined&&tid!==q.id){same++;continue}
+  if(m.has(q.id)||base.has(q.id))rep++;else add++;m.set(q.id,q);texts.set(qtext(q),q.id)}
  QX.questions=[...m.values()];((d.meta&&d.meta.subjects)||[]).forEach(sb=>{if(sb&&sb.id!=null&&!QX.subjects.some(x=>x.id===sb.id))QX.subjects.push({id:sb.id,name:sb.name})});return {add,rep,same}}
 function buildQB(){const m=new Map(QB0.questions.map(q=>[q.id,q]));QX.questions.forEach(q=>m.set(q.id,q));
  const subs=[...QB0.meta.subjects];QX.subjects.forEach(sb=>{if(!subs.some(x=>x.id===sb.id))subs.push(sb)});
@@ -616,7 +621,7 @@ function qbChanged(label){buildQB();SUBJ=QB.meta.subjects;deck=[];curQ=null;if(q
 $("qbfile").addEventListener("change",async ev=>{const fs=[...ev.target.files];ev.target.value="";if(!fs.length)return;const out=[];
  for(const f of fs){try{const txt=f.text?await f.text():await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f)});
   const d=JSON.parse(txt);const err=validQB(d);if(err){out.push(`${f.name}: 불러오지 못했어요 (${err})`);continue}
-  const r=mergeInto(d);out.push(`${f.name}: 새 문제 ${r.add}개 추가${r.rep?`, ${r.rep}개 교체`:""}${r.same?`, 이미 있는 ${r.same}개는 그대로`:""}`)}
+  const r=mergeInto(d);out.push(`${f.name}: 새 문제 ${r.add}개 추가${r.rep?`, ${r.rep}개 교체`:""}${r.same?`, 이미 있는(겹치는) ${r.same}개는 건너뜀`:""}`)}
  catch(e){out.push(`${f.name}: JSON 파일을 읽지 못했어요`)}}
  if(!saveQX())out.push("기기 저장 공간이 부족해서 저장하지 못했어요");
  qbChanged("");$("qbmsg").textContent=out.join(" / ")+` → 지금 총 ${QB.questions.length}문제`});
@@ -727,7 +732,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2203";
+const APPVER="2026.12.06-2214";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
