@@ -74,13 +74,13 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 @keyframes cheer{50%{transform:translateY(-14px)}}
 .mz{position:absolute;z-index:4;pointer-events:none;width:30px;transform:translate(-30%,-50%);animation:mz .16s forwards}
 @keyframes mz{0%{opacity:1;transform:translate(-30%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-30%,-50%) scale(.6)}}
-.pj{position:absolute;z-index:4;pointer-events:none;transform-origin:100% 50%;animation:fly var(--t,.26s) linear forwards}
+.pj{position:absolute;z-index:4;pointer-events:none;transform-origin:100% 50%;animation:fly var(--t,.18s) linear forwards}
 @keyframes fly{from{transform:translate(-100%,-50%) rotate(var(--a))}to{transform:translate(calc(var(--dx) - 100%),calc(var(--dy) - 50%)) rotate(var(--a))}}
 .hx{position:absolute;z-index:5;pointer-events:none;width:58px;transform:translate(-50%,-50%);animation:hx .35s ease-out forwards}
 @keyframes hx{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
 #target{position:absolute;right:3%;bottom:6px;width:38%;max-width:200px;height:96%;display:flex;align-items:flex-end;justify-content:center}
 #golem{width:100%;max-height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));transform-origin:50% 100%}
-#target.hit #golem{animation:thit .2s}
+#target.hit #golem{animation:thit .12s}
 @keyframes thit{30%{transform:translateX(5px) rotate(2deg);filter:drop-shadow(0 6px 4px rgba(0,0,0,.45)) brightness(1.8)}70%{transform:translateX(-3px)}}
 #target.gone #golem{animation:gone .45s forwards}@keyframes gone{to{transform:scale(1.1,.1);opacity:0}}
 #target.come #golem{animation:come .45s cubic-bezier(.2,1.5,.4,1)}@keyframes come{from{transform:translateY(-40px) scale(.6);opacity:0}}
@@ -95,7 +95,7 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 @keyframes deb{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
 @keyframes crumb{to{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(260deg);opacity:0}}
 .tbar{position:relative;z-index:6;height:6px;background:rgba(0,0,0,.35)}.tbar i{display:block;height:100%;width:100%;background:#7cc4ff;transition:width .1s linear}.tbar.low i{background:#ff5b5b}
-.dmg{position:absolute;z-index:7;top:34%;font:400 22px "Jua";color:#ffe14a;text-shadow:0 2px 0 #7a2a00,0 0 6px #000;animation:dmg .8s ease-out forwards;pointer-events:none}
+.dmg{position:absolute;z-index:7;top:48%;font:400 22px "Jua";color:#ffe14a;text-shadow:0 2px 0 #7a2a00,0 0 6px #000;animation:dmg .8s ease-out forwards;pointer-events:none}
 @keyframes dmg{0%{transform:translateY(8px) scale(.8);opacity:0}20%{opacity:1;transform:scale(1.1)}100%{transform:translateY(-36px);opacity:0}}
 .kill{position:absolute;inset:0;z-index:8;display:grid;place-items:center;font:400 32px "Jua";color:var(--glow);text-shadow:0 3px 6px #000;background:rgba(0,0,0,.35);animation:kill 1.1s forwards;pointer-events:none;text-align:center;padding:10px}
 @keyframes kill{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
@@ -353,6 +353,7 @@ const G={cells:24,startAmmo:30,startGuns:4,squad:5,
  streak:[[3,1],[5,2],[10,3]],                    // [연속 정답 수 이상, 추가 탄약]
  reviewDays:[1,3],                               // 오답 간격 복습: 틀리면 1일 뒤, 그다음 3일 뒤 다시 나오고 그때도 맞히면 오답노트 졸업
  reviewMix:.25,                                  // 전체 문제 풀기에서 복습일이 된 오답이 끼어 나올 확률
+ shotGap:.15,                                    // 연사 간격(초). 우다다다
  mockAmmo:3,mockPass:20,mockN:20,mockMin:30};    // 모의고사: 맞힌 문제당 탄약 3, 합격 보너스 20, 과목당 20문제, 과목당 30분
 const UNITS=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"];
 function fmt(n){if(!isFinite(n))return "∞";if(n<10)return (Math.round(n*10)/10).toString();if(n<1000)return Math.round(n).toString();
@@ -549,7 +550,7 @@ const SFX={
 };
 function sfx(n,arg){if(!sfxOn)return;if(!ac())return;try{SFX[n]&&SFX[n](arg)}catch(e){}}
 // 총 게임용 효과음 추가
-SFX.shot=()=>{noise(0,.06,{vol:.05,freq:2200,q:1.5});tone(180,0,.05,{type:"square",vol:.025,to:90})};
+SFX.shot=()=>{noise(0,.035,{vol:.022,freq:1800,q:1.2});tone(150,0,.03,{type:"square",vol:.008,to:90})};   // 연사용: 작고 짧게
 SFX.merge=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.05,.16,{type:"triangle",vol:.12}))};
 SFX.summon=()=>{noise(0,.18,{vol:.08,freq:800,to:3000,q:2});tone(520,.08,.12,{type:"triangle",vol:.1,to:1040})};
 SFX.scrap=()=>{for(let i=0;i<3;i++)noise(i*.05,.06,{vol:.1,freq:3500,q:5});SFX.coin()};
@@ -700,13 +701,15 @@ $("enhClose").onclick=()=>$("ovEnh").classList.remove("on");
 $("ovEnh").addEventListener("click",e=>{if(e.target===e.currentTarget)$("ovEnh").classList.remove("on")});
 
 // 전투: 화면이 켜져 있으면 어느 탭에 있든 진행(꺼져 있던 시간은 계산하지 않음, 방치형 아님)
-let last=0,floatT=0,saveT=0;
+let last=0,floatT=0,saveT=0,secT=0,dmgAcc=0;
 function tick(){
  if(document.hidden||!fighting){last=0;return}
  const now=performance.now(),dt=last?Math.min(.25,(now-last)/1000):0;last=now;if(!dt)return;
  if($("ovNew").classList.contains("on"))return;
  bossT-=dt;floatT+=dt;saveT+=dt;
- if(floatT>=1){floatT-=1;const d=totalDps();bossHp-=d;if(d>0)floater(d)}   // 1초마다 초당 피해만큼 한 번에
+ // 우다다다 연사: G.shotGap초마다 (초당 피해 × 간격)씩. 1초 동안 들어가는 피해는 초당 피해 그대로
+ while(floatT>=G.shotGap&&bossHp>0){floatT-=G.shotGap;const d=totalDps()*G.shotGap;bossHp-=d;dmgAcc+=d;secT+=G.shotGap;if(d>0)volley();
+  if(secT>=1-1e-6){if(dmgAcc>0)floater(dmgAcc);secT=0;dmgAcc=0}}
  if(bossHp<=0){kill();return}
  if(bossT<=0){fail();return}
  updHp();
@@ -731,14 +734,14 @@ function shoot(){const ar=$("arena");if(!ar)return;const AR=ar.getBoundingClient
   const kind=t===2&&lv>=12?"b3":(t===1&&lv===6?"b2":"b1");
   const p=document.createElement("img");p.className="pj";p.src=fxImg(t,kind);const dx=tx-x,dy=ty-y;
   p.style.width=(t>=3?64:kind==="b1"?34:44)+"px";p.style.left=x+"px";p.style.top=y+"px";p.style.setProperty("--dx",dx+"px");p.style.setProperty("--dy",dy+"px");p.style.setProperty("--a",Math.atan2(dy,dx)+"rad");
-  ar.appendChild(p);setTimeout(()=>{p.remove();const h=document.createElement("img");h.className="hx";h.src=fxImg(t,"h"+(1+Math.floor(Math.random()*3)));h.style.left=tx+"px";h.style.top=ty+"px";h.style.width=Math.round(40+t*6)+"px";ar.appendChild(h);setTimeout(()=>h.remove(),380);debris(4,false)},250)},i*80)})}
+  ar.appendChild(p);setTimeout(()=>{p.remove();const h=document.createElement("img");h.className="hx";h.src=fxImg(t,"h"+(1+Math.floor(Math.random()*3)));h.style.left=tx+"px";h.style.top=ty+"px";h.style.width=Math.round(40+t*6)+"px";ar.appendChild(h);setTimeout(()=>h.remove(),380);if(Math.random()<.35)debris(1,false)},180)},i*22)})}
 function debris(n,big){const ar=$("arena"),T=$("golem");if(!ar||!T)return;const A2=ar.getBoundingClientRect(),R=T.getBoundingClientRect(),cx=R.left-A2.left+R.width/2,cy=R.top-A2.top+R.height*.55;
  for(let i=0;i<n;i++){const d=document.createElement("i");d.className="db"+(big?" big":"");d.style.left=(cx+(Math.random()-.5)*(big?R.width*.7:20))+"px";d.style.top=(cy+(Math.random()-.5)*(big?R.height*.6:16))+"px";
   d.style.setProperty("--c",DEB[i%3]);d.style.setProperty("--x",((big?-70:-40)+Math.random()*(big?140:60))+"px");d.style.setProperty("--y",(-(big?20:10)-Math.random()*(big?50:34))+"px");ar.appendChild(d);setTimeout(()=>d.remove(),1000)}}
 function cheer(){document.querySelectorAll("#squad .sd").forEach(m=>{const b=m.querySelector(".bd");if(!b||!+m.dataset.lv)return;b.src=`${A}sold/cheer.webp`;m.classList.remove("cheer");void m.offsetWidth;m.classList.add("cheer");
   setTimeout(()=>{m.classList.remove("cheer");b.src=`${A}sold/aim.webp`},1100)})}
-function floater(n){if($("v-battle").hidden){return}shoot();const r=$("arena"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(55+Math.random()*25)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);
- const t=$("target");setTimeout(()=>{t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")},260);sfx("shot")}
+let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");setTimeout(()=>{t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")},180);if(volN++%2===0)sfx("shot")}
+function floater(n){if($("v-battle").hidden){return}const r=$("arena"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(55+Math.random()*25)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);}
 // 개념 노트: 오답노트에 많이 남은 과목(장)의 노트부터 연다
 function nextNote(){const cnt={};Object.keys(wrong).forEach(id=>{const q=QB.questions.find(x=>x.id===id);if(q)cnt[q.subject]=(cnt[q.subject]||0)+1});
  const chs=[1,2,3,4].filter(ch=>BOSSES.some(b=>b.ch===ch&&!cleared[b.id])).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
@@ -759,9 +762,9 @@ function fail(){
  toast(`${g.name}을(를) 놓쳤어요. 초당 피해 ${fmt(need)} 이상 필요해요 (지금 ${fmt(have)}). 총을 합치거나 퀴즈로 총을 얻어 보세요!`,3800);
  renderBattle();
 }
-$("fight").onclick=()=>{if(fighting||totalDps()<=0)return;fighting=true;bossHp=G.bossHp(stage);bossT=G.bossTime;last=0;floatT=0;sfx("summon");save();renderBattle()};
+$("fight").onclick=()=>{if(fighting||totalDps()<=0)return;fighting=true;bossHp=G.bossHp(stage);bossT=G.bossTime;last=0;floatT=0;secT=0;dmgAcc=0;sfx("summon");save();renderBattle()};
 $("sortb").onclick=()=>{const g=board.filter(v=>v).sort((a,b)=>b-a);board=g.concat(Array(G.cells-g.length).fill(0));sel=-1;scrapAsk=-1;sfx("click");save();renderBattle()};
-setInterval(tick,100);
+setInterval(tick,50);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();last=0});
 window.addEventListener("pagehide",save);
 window.addEventListener("resize",()=>{sqKey="";renderSquad()});
@@ -975,7 +978,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2341";
+const APPVER="2026.12.06-2346";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
