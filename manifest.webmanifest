@@ -1,6 +1,6 @@
 {
-  "name": "오답 머지 배틀",
-  "short_name": "오답배틀",
+  "name": "머지 배틀",
+  "short_name": "머지배틀",
   "description": "설비보전기사 오답노트로 탄약을 모아 총을 합치고 보스를 쏘는 게임",
   "lang": "ko",
   "start_url": "./",
