@@ -44,7 +44,38 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 /* 사격장 */
 .range{position:relative;background:var(--range);color:#eef2f7;border-radius:18px;padding:14px 16px 16px;overflow:hidden;
  background-image:radial-gradient(circle at 50% 120%,rgba(242,184,75,.18),transparent 60%);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
-.bossrow{display:flex;align-items:center;gap:14px}
+.bhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+/* 사격장: 왼쪽 졸라맨 사격대(판의 상위 총 3자루), 오른쪽 돌 */
+.arena{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:104px;margin-top:6px;border-bottom:3px solid rgba(255,255,255,.12)}
+.shooters{display:flex;gap:2px;align-items:flex-end}
+.sm{position:relative;width:74px;height:84px;animation:bob 1.6s ease-in-out infinite}
+.sm:nth-child(2){animation-delay:-.5s}.sm:nth-child(3){animation-delay:-1s}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.sm svg{position:absolute;left:0;bottom:0;width:40px;height:66px;overflow:visible}
+.sm svg *{stroke:#f4f1ea;stroke-width:3.2;stroke-linecap:round;fill:none}
+.sm svg .hd{fill:#1b1f27}
+.sm .up{display:none}
+.sm .sg{position:absolute;left:22px;bottom:28px;width:54px;height:30px;object-fit:cover;object-position:50% 52%;border-radius:6px;
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 55% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 55% 55%,#000 55%,transparent 100%)}
+.sm .mz{position:absolute;left:68px;bottom:36px;width:14px;height:14px;border-radius:50%;opacity:0;background:radial-gradient(#fff,var(--fx) 45%,transparent 70%)}
+.sm.rec .sg{animation:recoil .14s}.sm.rec .mz{animation:mz .14s}
+@keyframes recoil{50%{transform:translateX(-4px) rotate(-4deg)}}
+@keyframes mz{0%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(.6)}}
+.sm.cheer{animation:cheer .35s ease-in-out 3}
+.sm.cheer .arm,.sm.cheer .sg{display:none}.sm.cheer .up{display:inline}
+@keyframes cheer{50%{transform:translateY(-12px)}}
+.pj{position:absolute;z-index:3;pointer-events:none;width:8px;height:4px;border-radius:3px;background:var(--fx);box-shadow:0 0 6px var(--fx);animation:fly .26s linear forwards}
+.pj.t2{width:11px;height:4px}.pj.t3{width:22px;height:3px;background:linear-gradient(90deg,transparent,var(--fx))}
+.pj.t4{width:13px;height:13px;border-radius:50%;background:radial-gradient(#fff,var(--fx) 55%,transparent 72%);box-shadow:0 0 12px var(--fx)}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy))}}
+.pj.beam{height:5px;width:var(--len);transform-origin:0 50%;transform:rotate(var(--ang)) scaleX(0);animation:beam .3s ease-out forwards;background:linear-gradient(90deg,#fff,var(--fx));box-shadow:0 0 10px var(--fx)}
+.pj.beam.t6{height:7px;background:linear-gradient(90deg,#ff4d4d,#ffb03b,#fff15c,#4dff88,#4dd2ff,#7a5cff,#ff4dd8);box-shadow:0 0 14px #fff}
+@keyframes beam{40%{transform:rotate(var(--ang)) scaleX(1);opacity:1}100%{transform:rotate(var(--ang)) scaleX(1);opacity:0}}
+.db{position:absolute;z-index:4;width:7px;height:6px;border-radius:2px;background:var(--c);pointer-events:none;animation:deb .6s ease-out forwards}
+.db.big{width:16px;height:13px;border-radius:30% 50% 40% 60%;animation:crumb 1s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes deb{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@keyframes crumb{to{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(260deg);opacity:0}}
+.target.gone .rock{animation:gone .35s forwards}@keyframes gone{to{transform:scale(.2);opacity:0}}
 .target{position:relative;flex:none;width:84px;height:84px;display:grid;place-items:center}
 .rock{position:relative;width:calc(84px*var(--sz,1));height:calc(72px*var(--sz,1));border-radius:46% 54% 40% 60%/58% 48% 52% 42%;
  background:radial-gradient(circle at 32% 28%,var(--l) 0 12%,var(--c) 45%,var(--d) 100%);box-shadow:inset -6px -8px 0 rgba(0,0,0,.22),0 6px 10px rgba(0,0,0,.45)}
@@ -87,8 +118,8 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .queue b{font:400 14px "Jua";color:var(--mute);flex:none}
 .queue img{height:34px;border-radius:6px;flex:none}
 /* 머지 판 */
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:8px}
-.cell{position:relative;aspect-ratio:196/101;border-radius:10px;background:var(--grid);border:2px dashed var(--line);padding:0;cursor:pointer;overflow:hidden}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:8px}
+.cell{position:relative;aspect-ratio:126/118;border-radius:10px;background:var(--grid);border:2px dashed var(--line);padding:0;cursor:pointer;overflow:hidden}
 .cell.has{border:0;background:#0f131b}
 .cell img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .cell.sel{outline:4px solid var(--glow);outline-offset:1px;transform:scale(1.04);z-index:2}
@@ -133,7 +164,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 .witem .wq{font-weight:600;margin:4px 0 6px}.witem .wa{color:var(--ok);font-weight:600}.witem .wx{font-size:14px;color:var(--mute);margin-top:4px}
 .witem .qmeta{margin:0}
 /* 도감 */
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .dcard{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center}
 .dcard img{width:100%;border-radius:8px;display:block}
 .dcard.lock img{filter:grayscale(1) brightness(.3) blur(3px)}
@@ -180,8 +211,8 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 <main>
  <section id="v-battle">
   <div class="range" id="range">
-   <div class="bossrow"><div class="target" id="target"><div class="rock" id="bemo"></div></div>
-    <div><div class="bname" id="bname"></div><div class="bsub" id="bsub"></div></div></div>
+   <div class="bhead"><div class="bname" id="bname"></div><div class="bsub" id="bsub"></div></div>
+   <div class="arena" id="arena"><div class="shooters" id="shooters"></div><div class="target" id="target"><div class="rock" id="bemo"></div></div></div>
    <div class="hp"><i id="hpbar"></i></div><div class="tm"><i id="tmbar"></i></div>
    <div class="hpt"><span id="hptxt"></span><span id="tmtxt"></span><span id="dpstxt"></span></div>
   </div>
@@ -232,16 +263,18 @@ main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 44px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // ===== 총기 (Lv.1 ~ Lv.30) =====
-const GUNS=["새총","BB탄 에어건","구식 리볼버","자동권총","기관단총","펌프액션 샷건","돌격소총","지정사수소총","대물 저격총","경기관총",
- "유탄발사기","로켓 런처","레일건","플라즈마 캐논","오비탈 빔 캐논","이온 블래스터","스나이퍼 레일캐논","클러스터 미사일 포드","트윈 개틀링 포탑","아크 라이트닝 캐논",
- "반물질 펄스 건","중력자 수렴포","하이퍼 소닉 버스터","크라이오 빔 캐논","솔라 플레어 랜스","다크매터 디스럽터","차원 절단 캐논","블랙홀 싱귤래리티 건","코스믹 슈퍼노바 포","옴니버스 디스트로이어"];
+const GUNS=["새총","BB탄 에어건","구식 리볼버","자동권총","기관단총","펌프액션 샷건","돌격소총","지정사수소총","대물 저격총",
+ "경기관총","유탄발사기","로켓 런처","화염방사기","대전차 미사일","4연장 대공포","전술 박격포","중기관포","자주포형 레일건",
+ "이온 블래스터","스나이퍼 레일캐논","클러스터 미사일 포드","트윈 개틀링 포탑","아크 라이트닝 캐논","플라즈마 헤비 캐논","오비탈 빔 캐논","입자 가속 포","극저온 프리즈 캐논",
+ "반물질 펄스 건","중력자 수렴포","하이퍼 소닉 버스터","솔라 플레어 랜스","다크매터 디스럽터","차원 절단 캐논","블랙홀 싱귤래리티 건","코스믹 슈퍼노바 포","성계 파괴 포",
+ "보이드 인필트레이터","퀘이사 블래스터","스타버스트 소울 버스터","초신성 리펄서","차원 붕괴 빔","시공간 왜곡포","인과율 절멸포","은하 중심핵 캐논","옴니버스 디스트로이어"];
 const MAXLV=GUNS.length;
-const gimg=lv=>`assets/guns/g${String(lv).padStart(2,"0")}.webp`;
+const gimg=lv=>`assets/guns2/g${String(lv).padStart(2,"0")}.webp`;
 const gname=lv=>`Lv.${lv} ${GUNS[lv-1]}`;
 // ===== 수치(임시값, 여기 한 곳에서 조정) =====
 const G={cells:24,startAmmo:30,startGuns:4,
  dps:lv=>2*Math.pow(2.2,lv-1),                  // 총 레벨별 초당 피해
- bossHp:s=>Math.round(300*Math.pow(1.28,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
+ bossHp:s=>Math.round(300*Math.pow(1.40,s-1)),   // 스테이지별 보스 체력(가만히 있으면 6스테이지쯤 막히고, 퀴즈로 총을 얻어야 넘어감)
  killAmmo:s=>2+s,                             // 보스 처치 탄약
  bossTime:30,                                    // 보스 제한 시간(초). 못 잡으면 체력이 다시 차고 같은 보스에 재도전
  summonCost:cap=>10+5*(cap-1),                   // 소환 비용(소환 상한이 오를수록 비싸짐)
@@ -512,7 +545,7 @@ let popCell=-1;
 
 // ===== 전투 화면 =====
 function renderBattle(){
- const r=rockOf(stage);
+ const r=rockOf(stage);renderShooters();
  $("target").innerHTML=rockHTML(r).replace('class="rock','id="bemo" class="rock');
  $("bname").textContent=r.name;
  $("bsub").textContent=`Lv.${stage}${stage>MAXROCK?" (끝판 반복)":""} · 돌멩이 도감 ${Math.min(stage-1,MAXROCK)} / ${MAXROCK}`;
@@ -579,16 +612,34 @@ function tick(){
  updHp();
  if(saveT>=5){saveT=0;save()}
 }
-function floater(n){const r=$("range"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(18+Math.random()*60)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);
+// ===== 졸라맨 사격대 =====
+const FX=["#ffd23f","#ff9d2e","#4dd2ff","#c77dff","#ffcf3d","#ffffff"];   // 총 레벨 구간(1~5, 6~10 …)별 탄 색
+const tierOf=lv=>Math.min(6,Math.ceil(lv/5));
+const SM_SVG='<svg viewBox="0 0 40 66"><circle class="hd" cx="16" cy="9" r="7"/><path d="M16 16 V40 M16 40 L9 63 M16 40 L24 63"/><path class="arm" d="M16 24 L32 30 M16 26 L30 35"/><path class="up" d="M16 24 L6 8 M16 24 L27 8"/></svg>';
+let smKey="";
+function renderShooters(){const top=board.filter(v=>v).sort((a,b)=>b-a).slice(0,3),k=top.join(",");if(k===smKey&&$("shooters").children.length===top.length)return;smKey=k;
+ $("shooters").innerHTML=top.map(lv=>`<div class="sm" data-lv="${lv}" style="--fx:${FX[tierOf(lv)-1]}">${SM_SVG}<img class="sg" src="${gimg(lv)}" alt=""><i class="mz"></i></div>`).join("")}
+function shoot(){const ar=$("arena");if(!ar)return;const A=ar.getBoundingClientRect(),T=$("target").getBoundingClientRect(),tx=T.left-A.left+T.width/2,ty=T.top-A.top+T.height/2;
+ [...ar.querySelectorAll(".sm")].forEach((m,i)=>setTimeout(()=>{m.classList.remove("rec");void m.offsetWidth;m.classList.add("rec");
+  const R=m.getBoundingClientRect(),x=R.left-A.left+70,y=R.bottom-A.top-43,t=tierOf(+m.dataset.lv),p=document.createElement("i");p.className="pj t"+t;p.style.setProperty("--fx",FX[t-1]);
+  if(t>=5){const dx=tx-x,dy=ty-y;p.classList.add("beam");p.style.setProperty("--len",Math.hypot(dx,dy)+"px");p.style.setProperty("--ang",Math.atan2(dy,dx)+"rad")}
+  else{p.style.setProperty("--dx",(tx-x-6)+"px");p.style.setProperty("--dy",(ty-y)+"px")}
+  p.style.left=x+"px";p.style.top=y+"px";ar.appendChild(p);setTimeout(()=>{p.remove();debris(5,false)},t>=5?150:250);setTimeout(()=>p.remove(),400)},i*90))}
+function debris(n,big){const ar=$("arena"),T=$("target"),rk=$("bemo");if(!ar||!T)return;const A=ar.getBoundingClientRect(),R=T.getBoundingClientRect(),cx=R.left-A.left+R.width/2,cy=R.top-A.top+R.height/2;
+ const st=rk?getComputedStyle(rk):null,cols=st?[st.getPropertyValue("--l"),st.getPropertyValue("--c"),st.getPropertyValue("--d")]:["#999"];
+ for(let i=0;i<n;i++){const d=document.createElement("i");d.className="db"+(big?" big":"");d.style.left=(cx+(Math.random()-.5)*(big?50:20))+"px";d.style.top=(cy+(Math.random()-.5)*(big?40:16))+"px";
+  d.style.setProperty("--c",cols[i%cols.length]);d.style.setProperty("--x",((big?-60:-40)+Math.random()*(big?120:60))+"px");d.style.setProperty("--y",(-(big?20:10)-Math.random()*(big?50:34))+"px");ar.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+function crumble(){debris(14,true);debris(8,false);document.querySelectorAll("#shooters .sm").forEach(m=>{m.classList.remove("cheer");void m.offsetWidth;m.classList.add("cheer");setTimeout(()=>m.classList.remove("cheer"),1100)})}
+function floater(n){shoot();const r=$("range"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(18+Math.random()*60)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);
  const t=$("target");t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit");
  const guns=[...document.querySelectorAll("#board .cell.has")];if(guns.length){const g=guns[Math.floor(Math.random()*guns.length)];g.classList.remove("fire");void g.offsetWidth;g.classList.add("fire");setTimeout(()=>g.classList.remove("fire"),300)}
  sfx("shot")}
 function kill(){
  const b=rockOf(stage),gain=G.killAmmo(stage),nb=BOSSES.find(x=>!cleared[x.id]),first=!!nb;
  if(first)cleared[nb.id]=1;kills++;addAmmo(gain);stage++;bossHp=G.bossHp(stage);bossT=G.bossTime;fails=0;fighting=false;save();
- if(!$("v-battle").hidden){const k=document.createElement("div");k.className="kill";k.textContent=`${b.name} 박살!`;$("range").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("boom");setTimeout(()=>sfx("win"),250)}
+ if(!$("v-battle").hidden){crumble();$("target").classList.add("gone");setTimeout(()=>{$("target").classList.remove("gone");renderBattle()},450);const k=document.createElement("div");k.className="kill";k.textContent=`${b.name} 박살!`;$("range").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("boom");setTimeout(()=>sfx("win"),250)}
  toast(first?`${b.name} 박살! 탄약 +${fmt(gain)} · 개념 노트 「${nb.n}」이(가) 열렸어요`:`${b.name} 박살! 탄약 +${fmt(gain)}`,first?2600:1600);
- renderBattle();
+ if($("v-battle").hidden)renderBattle();
 }
 function fail(){
  const b={n:rockOf(stage).name};fails++;bossHp=G.bossHp(stage);bossT=G.bossTime;fighting=false;save();
@@ -732,7 +783,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2226";
+const APPVER="2026.12.06-2229";
 $("ver").textContent="버전 "+APPVER;
 // 문제은행 파일이 같이 배포돼 있으면(앱) 최신 파일을 기본으로 쓴다. 직접 불러온 문제은행이 있으면 그걸 우선.
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
