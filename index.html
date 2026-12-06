@@ -645,7 +645,7 @@ function renderBattle(){
  $("scost").innerHTML=`<i class="am"></i>${fmt(c)}`;$("summon").disabled=ammo<c||full;
  $("enhlv").textContent=enh>=G.enhMax?"MAX":`${enh} / ${G.enhMax}단계`;
  const need=G.bossHp(stage)/G.bossTime;
- $("binfo").innerHTML=`총 ${board.filter(v=>v).length}/${G.cells} · 필요 초당 ${fmt(need)} · 박살 <i class="am"></i>${fmt(G.killAmmo(stage))}${full?` · <b style="color:#ff8a8a">판이 꽉 찼어요</b>`:""}`;
+ $("binfo").innerHTML=`총 ${board.filter(v=>v).length}/${G.cells} · 필요 화력 ${fmt(need)}/초 · 처치 보상 <i class="am"></i>${fmt(G.killAmmo(stage))}${full?` · <b style="color:#ff8a8a">판이 꽉 찼어요</b>`:""}`;
  $("queue").innerHTML=queue.length?`<b>대기 ${queue.length}</b>`+queue.slice(0,12).map(lv=>`<img src="${gimg(lv)}" alt="${esc(gname(lv))}" style="${gstyle(lv)};background:radial-gradient(circle,var(--g1),var(--g2))">`).join(""):"";
  renderBoard();renderSel();
 }
@@ -975,7 +975,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.06-2339";
+const APPVER="2026.12.06-2341";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
