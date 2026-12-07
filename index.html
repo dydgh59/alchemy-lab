@@ -835,11 +835,11 @@ let cellEls=null;
 function renderBoard(){
  const bd=$("board");
  if(!cellEls||!bd.contains(cellEls[0])){bd.innerHTML="";cellEls=board.map((_,i)=>{const c=document.createElement("button");c.className="cell";c.dataset.i=i;c.dataset.lv="0";
-  const im=document.createElement("img");im.alt="";im.decoding="async";im.hidden=true;const lb=document.createElement("span");lb.className="lv";c.append(im,lb);bd.appendChild(c);return c})}
+  const im=document.createElement("img");im.alt="";im.decoding="async";im.hidden=true;const lb=document.createElement("span");lb.className="lv";c.append(im,lb);c._lb=lb;c._im=im;bd.appendChild(c);return c})}
  const sv=sel>=0?board[sel]:0,top=new Set(topIdx());
- board.forEach((lv,i)=>{const c=cellEls[i],im=c.firstChild;
+ board.forEach((lv,i)=>{const c=cellEls[i],im=c._im;
   if(+c.dataset.lv!==lv){c.dataset.lv=lv;if(lv){im.src=gimg(lv);im.hidden=false;c.style.cssText=gstyle(lv)}else{im.hidden=true;im.removeAttribute("src");c.style.cssText=""}
-   c.lastChild.textContent=lv?`Lv.${lv}`:"";c.setAttribute("aria-label",lv?gname(lv):"빈 칸")}
+   c._lb.textContent=lv?`Lv.${lv}`:"";c.setAttribute("aria-label",lv?gname(lv):"빈 칸")}
   c.classList.toggle("has",!!lv);c.classList.toggle("sel",i===sel);c.classList.toggle("top5",top.has(i));c.classList.toggle("can",!!(sv&&lv&&i!==sel&&lv===sv&&lv<MAXLV));
   if(i===popCell){c.classList.remove("mpop");void c.offsetWidth;c.classList.add("mpop");setTimeout(()=>c.classList.remove("mpop"),400)}});
  popCell=-1;
@@ -1194,7 +1194,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-1030";
+const APPVER="2026.12.07-1054";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
