@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f2817">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon3.png">
-<link rel="icon" href="icon3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon4.png">
+<link rel="icon" href="icon4-192.png">
 <title>Merge Battle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;600;800&display=swap">
@@ -399,7 +399,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 </head>
 <body>
-<div id="boot"><img src="icon3-192.png" alt=""><b>Merge Battle</b><div class="bar"><i id="bootbar"></i></div><small id="boottxt">무기와 몬스터를 불러오는 중…</small></div>
+<div id="boot"><img src="icon4-192.png" alt=""><b>Merge Battle</b><div class="bar"><i id="bootbar"></i></div><small id="boottxt">무기와 몬스터를 불러오는 중…</small></div>
 <header class="top">
  <div class="row">
   <h1>Merge Battle</h1>
@@ -1353,7 +1353,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-1827";
+const APPVER="2026.12.07-1831";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
