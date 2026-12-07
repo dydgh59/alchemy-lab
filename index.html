@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b1f27">
+<meta name="theme-color" content="#2f2817">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon3.png">
 <link rel="icon" href="icon3-192.png">
@@ -301,6 +301,35 @@ sup{font-size:.7em;line-height:0}
 .qfig .t,.cfig .t{font:700 22px "Gothic A1",sans-serif;fill:#1b1f27;stroke:none}.qfig .s{font:600 13px "Gothic A1",sans-serif;fill:#1b1f27;stroke:none}
 .qfig .f{fill:#1b1f27}.qfig .d{stroke:#2f7ae0}.qfig .d2{stroke:#d9534f}
 .wa .cfig,.res .cfig,details .cfig{display:inline-block;vertical-align:middle;background:#fff;border-radius:8px;padding:2px 6px}
+/* ===== 앱 테마: 코요테 탄(국방 초록+갈색) 통합, 무기고는 국방색 강철판 ===== */
+body{--t1:#6b5c3b;--t2:#17140c;--tc:#c9ab72;--grid:color-mix(in srgb,var(--t1) 55%,#000);--paper:color-mix(in srgb,var(--t1) 45%,#0a0a0a);--line:color-mix(in srgb,var(--tc) 40%,#222);--frame:color-mix(in srgb,var(--tc) 35%,#111);--bg:var(--t2);background:var(--t2)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 90% 50% at 50% 0,#8a7a4c,transparent 70%),radial-gradient(ellipse 70% 40% at 100% 70%,#4f5530,transparent 70%),radial-gradient(ellipse 70% 40% at 0 100%,#4a3c24,transparent 70%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 48l-28 16M56 48l28 16' fill='none' stroke='%23ffffff' stroke-opacity='.04' stroke-width='1.2'/%3E%3C/svg%3E"),linear-gradient(#3f3822,#141109)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 30% 40%,rgba(240,220,160,.35) 0 1.3px,transparent 2px) 0 0/90px 110px,radial-gradient(circle at 70% 70%,rgba(220,235,170,.25) 0 1px,transparent 1.6px) 0 0/60px 80px;animation:dust 40s linear infinite}
+@keyframes dust{to{background-position:40px -440px,-30px -640px}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+.top{background:linear-gradient(180deg,color-mix(in srgb,var(--t1) 80%,#000),color-mix(in srgb,var(--t1) 50%,#000));border-bottom:2px solid color-mix(in srgb,var(--tc) 60%,#000)}
+.tab[aria-selected=true]{background:color-mix(in srgb,var(--t1) 70%,#000)}
+.chip2{background:color-mix(in srgb,var(--t2) 80%,#000)}
+.dock{background:linear-gradient(transparent,color-mix(in srgb,var(--t2) 85%,transparent) 30%)}
+.btn.alt,.sbtn{background:color-mix(in srgb,var(--t1) 55%,#000)}
+.arena{box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 55%,#000),0 8px 24px rgba(0,0,0,.6)}
+/* (2) 무기고 = 국방색 강철판 + 리벳 + 경고 줄무늬 */
+.board{position:relative;padding:18px 9px 9px;border:3px solid #23271a;border-radius:14px;
+ background:
+  radial-gradient(circle,#d8d2ac 0 2px,#6b6646 2.6px,#2a2c1c 3.6px,transparent 4.2px) 6px 12px/10px 10px no-repeat,
+  radial-gradient(circle,#d8d2ac 0 2px,#6b6646 2.6px,#2a2c1c 3.6px,transparent 4.2px) calc(100% - 6px) 12px/10px 10px no-repeat,
+  radial-gradient(circle,#d8d2ac 0 2px,#6b6646 2.6px,#2a2c1c 3.6px,transparent 4.2px) 6px calc(100% - 6px)/10px 10px no-repeat,
+  radial-gradient(circle,#d8d2ac 0 2px,#6b6646 2.6px,#2a2c1c 3.6px,transparent 4.2px) calc(100% - 6px) calc(100% - 6px)/10px 10px no-repeat,
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px),
+  linear-gradient(160deg,#636b45,#4a5134 45%,#3a4029);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 6px rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.5)}
+.board::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;border-radius:11px 11px 0 0;
+ background:repeating-linear-gradient(-45deg,#f2b84b 0 9px,#1c1c16 9px 18px);box-shadow:0 1px 0 rgba(0,0,0,.6)}
+.cell{background:linear-gradient(#2a2e1e,#33382a);border:1px solid rgba(0,0,0,.55);box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1)}
+.cell.has{border:1px solid rgba(0,0,0,.5);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.45)}
+.bhead b{color:#e8dfb0;text-shadow:0 2px 0 #000}
 </style>
 </head>
 <body>
@@ -1194,7 +1223,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-1054";
+const APPVER="2026.12.07-1208";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
