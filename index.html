@@ -780,11 +780,14 @@ const SFX={
 function sfx(n,arg){if(!sfxOn)return;if(!ac())return;try{SFX[n]&&SFX[n](arg)}catch(e){}}
 // 총 게임용 효과음 추가
 // 연사음: 발마다 따로 내지 않고 '드르륵' 한 줄기 소리를 반복 재생. 쏘는 동안만 켜지고 멈추면 부드럽게 줄어듦
-let RT=null;function rattleBuf(c){const sr=c.sampleRate,L=Math.floor(sr*.6),b=c.createBuffer(1,L,sr),d=b.getChannelData(0),gap=.075;let lp=0;
- for(let k=0;k*gap<.6-1e-6;k++){const s0=Math.floor(k*gap*sr),a=.75+((k*37)%5)/16;for(let i=0;i<sr*.03&&s0+i<L;i++){const t=i/sr;lp+=.18*((Math.random()*2-1)-lp);d[s0+i]+=a*(lp*Math.exp(-t/.007)+.5*Math.sin(2*Math.PI*(95-900*t)*t)*Math.exp(-t/.012))}}
- for(let i=0;i<L;i++)d[i]=Math.max(-1,Math.min(1,d[i]));return b}
-SFX.shot=()=>{const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rattleBuf(c);src.loop=true;
-  f.type="lowpass";f.frequency.value=1500;f.Q.value=.4;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.09,now+.06);src.connect(f).connect(g).connect(c.destination);src.start(now);RT={src,g,stop:0}}
+// 군인 여러 명이 제각각 쏘는 느낌: 2.8초 길이에 간격(45~140ms)·세기·음높이를 매번 다르게, 가끔 짧게 쉼
+let RT=null,RBUF=null;function rattleBuf(c){if(RBUF)return RBUF;const sr=c.sampleRate,D=2.8,L=Math.floor(sr*D),b=c.createBuffer(1,L,sr),d=b.getChannelData(0);let lp=0,t0=0;
+ while(t0<D-.16){const s0=Math.floor(t0*sr),a=.45+Math.random()*.55,f0=70+Math.random()*60,dk=.005+Math.random()*.004,br=.12+Math.random()*.14;
+  for(let i=0;i<sr*.035&&s0+i<L;i++){const t=i/sr;lp+=br*((Math.random()*2-1)-lp);d[s0+i]+=a*(lp*Math.exp(-t/dk)+.5*Math.sin(2*Math.PI*(f0-800*t)*t)*Math.exp(-t/.012))}
+  t0+=Math.random()<.1?.16+Math.random()*.12:.045+Math.random()*.095}
+ for(let i=0;i<L;i++)d[i]=Math.max(-1,Math.min(1,d[i]));return RBUF=b}
+SFX.shot=()=>{const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rattleBuf(c);src.loop=true;src.playbackRate.value=.94+Math.random()*.12;
+  f.type="lowpass";f.frequency.value=1500;f.Q.value=.4;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.09,now+.06);src.connect(f).connect(g).connect(c.destination);src.start(now,Math.random()*2.6);RT={src,g,stop:0}}
  clearTimeout(RT.stop);RT.stop=setTimeout(()=>{const r=RT;RT=null;if(!r)return;const t=AC.currentTime;r.g.gain.cancelScheduledValues(t);r.g.gain.setValueAtTime(r.g.gain.value,t);r.g.gain.linearRampToValueAtTime(0,t+.18);r.src.stop(t+.2)},320)};
 SFX.merge=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.05,.16,{type:"triangle",vol:.12}))};
 SFX.summon=()=>{noise(0,.18,{vol:.08,freq:800,to:3000,q:2});tone(520,.08,.12,{type:"triangle",vol:.1,to:1040})};
@@ -1354,7 +1357,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-2141";
+const APPVER="2026.12.07-2220";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
