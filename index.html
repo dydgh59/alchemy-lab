@@ -1036,15 +1036,17 @@ function renderSquad(){const lvs=squadLv(),k=lvs.join(",");if(k===sqKey&&$("squa
   return `<div class="sd idle t${stier(lv||1)}" data-lv="${lv||0}" style="left:${x}%;bottom:${b}px;--h:${h}px;z-index:${Z[i]};--dl:${(-i*.43).toFixed(2)}s;${lv?gstyle(lv):""}">`+
    (lv?`<img class="gn" src="${gimg(lv)}" alt=""><img class="bd" src="${simg(lv,"aim")}" alt=""><span class="lv">Lv.${lv}</span>`:``)+`</div>`}).join("")}
 function fxImg(t,k){return `${A}fx/t${t}${k}.webp`}
+// 사격 이펙트 줄: 도감 등급 색 그대로 (일반 회·희귀 녹·영웅 파·전설 보·신화 금 / 차원 보·성간 금·초월). 시트 7~10줄(Lv.101+)은 저장만
+const mfxRow=lv=>[0,1,2,3,4,5,4,5,6][grade(lv)];
 function shoot(){const ar=$("arena");if(!ar)return;const AR=ar.getBoundingClientRect(),T=$("golem").getBoundingClientRect();
  [...ar.querySelectorAll(".sd")].forEach((m,i)=>{const lv=+m.dataset.lv;if(!lv)return;const gn=m.querySelector(".gn");if(!gn)return;const R=gn.getBoundingClientRect();if(!R.width)return;
   const x=R.right-AR.left-2,y=R.top-AR.top+R.height/2,t=Math.min(5,grade(lv));setTimeout(()=>{if(!m.isConnected)return;
   m.classList.remove("rec");void m.offsetWidth;m.classList.add("rec");
   const tx=T.left-AR.left+T.width*(.35+Math.random()*.3),ty=T.top-AR.top+T.height*(.35+Math.random()*.35);
-  const mz=document.createElement("img");mz.className="mz";mz.src=fxImg(t,"m1");mz.style.left=x+"px";mz.style.top=y+"px";mz.style.width=Math.round(18+t*4)+"px";ar.appendChild(mz);setTimeout(()=>mz.remove(),200);
+  const row=mfxRow(lv),mz=document.createElement("img");mz.className="mz scr";mz.src=`${A}mfx/m${Math.random()<.5?"a":"b"}${row}.webp`;mz.style.left=x+"px";mz.style.top=y+"px";mz.style.width=Math.round(22+row*2)+"px";ar.appendChild(mz);setTimeout(()=>mz.remove(),200);
   const kind=t===2&&lv>=12?"b3":(t===1&&lv===6?"b2":"b1");
-  const p=document.createElement("img");p.className="pj";p.src=fxImg(t,kind);const dx=tx-x,dy=ty-y;
-  p.style.width=(t>=3?64:kind==="b1"?34:44)+"px";p.style.left=x+"px";p.style.top=y+"px";p.style.setProperty("--dx",dx+"px");p.style.setProperty("--dy",dy+"px");p.style.setProperty("--a",Math.atan2(dy,dx)+"rad");
+  const p=document.createElement("img");p.className="pj scr";p.src=`${A}mfx/p${(i&1)?"b":"a"}${row}.webp`;const dx=tx-x,dy=ty-y;
+  p.style.width=Math.round(40+row*3)+"px";p.style.left=x+"px";p.style.top=y+"px";p.style.setProperty("--dx",dx+"px");p.style.setProperty("--dy",dy+"px");p.style.setProperty("--a",Math.atan2(dy,dx)+"rad");
   ar.appendChild(p);setTimeout(()=>{p.remove();const h=document.createElement("img");h.className="hx";h.src=fxImg(t,"h"+(FAM==="golem"?1+Math.floor(Math.random()*3):1));h.style.left=tx+"px";h.style.top=ty+"px";h.style.width=Math.round(40+t*6)+"px";ar.appendChild(h);setTimeout(()=>h.remove(),380);if(Math.random()<.35)debris(1,false)},180)},i*22)})}
 function debris(n,big){const ar=$("arena"),T=$("golem");if(!ar||!T)return;const A2=ar.getBoundingClientRect(),R=T.getBoundingClientRect(),cx=R.left-A2.left+R.width/2,cy=R.top-A2.top+R.height*.55;
  for(let i=0;i<n;i++){const d=document.createElement("i");d.className="db"+(big?" big":"")+(FAM==="golem"?"":" "+FAM);d.style.left=(cx+(Math.random()-.5)*(big?R.width*.7:20))+"px";d.style.top=(cy+(Math.random()-.5)*(big?R.height*.6:16))+"px";
@@ -1358,7 +1360,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-1842";
+const APPVER="2026.12.07-1856";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
