@@ -148,8 +148,10 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 .cell.mpop{animation:cpop .35s cubic-bezier(.2,1.6,.4,1)}
 .cell img[hidden]{display:none}
 @keyframes cpop{from{transform:scale(.4)}to{transform:scale(1)}}
-.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;min-height:44px}
-.selbar .btn{height:40px;font-size:15px}
+.selbar{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin-top:8px;font-size:14px;height:44px;overflow:hidden}
+.selbar .btn{height:40px;font-size:15px;flex:none;padding:0 12px;white-space:nowrap}
+#scrap{min-width:128px;justify-content:center}
+.selbar .chip2.nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;line-height:30px}
 .dock{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));margin-top:6px;background:linear-gradient(transparent,var(--bg) 30%)}
 .dock .btn{height:58px}
 .summonb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border:2px solid #ffe2a0!important;background:linear-gradient(#ffd36b,#f29a2e)!important;color:#3a1200!important;box-shadow:0 4px 0 #9a4f10}
@@ -976,7 +978,7 @@ setTimeout(()=>{for(let lv=1;lv<=MAXLV;lv++){const im=new Image();im.src=gimg(lv
 function renderSel(){
  if(sel<0||!board[sel]){$("selbar").innerHTML=`<span class="chip2">⚔️ 부대 DPS <b style="color:var(--glow);margin-left:4px">${fmt(totalDps())}</b></span><span class="small" style="margin:0">끌어다 겹치면 합체!</span>`;return}
  const lv=board[sel],v=scrapValue(lv);
- $("selbar").innerHTML=`<span class="chip2">${esc(gname(lv))} <small style="margin-left:4px">DPS ${fmt(G.dps(lv))}</small></span><button class="btn danger" id="scrap">${scrapAsk===sel?"정말 분해":"분해"} +<i class="am"></i>${fmt(v)}</button><button class="btn alt" id="unsel">취소</button>`;
+ $("selbar").innerHTML=`<span class="chip2 nm">${esc(gname(lv))} <small style="margin-left:4px">DPS ${fmt(G.dps(lv))}</small></span><button class="btn danger" id="scrap">${scrapAsk===sel?"정말 분해":"분해"} +<i class="am"></i>${fmt(v)}</button><button class="btn alt" id="unsel">취소</button>`;
 }
 function updHp(){const b=G.bossHp(stage),p=Math.max(0,bossHp)/b;$("target").classList.toggle("rage",fighting&&p<.3);$("crk").className="crk"+(p<.67?" on":"")+(p<.34?" c2":"")+(p<.15?" c3":"");$("hpbar").style.width=(p*100).toFixed(1)+"%";
  $("hptxt").textContent=`HP ${fmt(Math.max(0,bossHp))} / ${fmt(b)}`;const tp=Math.max(0,bossT)/G.bossTime;$("tmbar").style.width=(tp*100).toFixed(1)+"%";$("tbar").classList.toggle("low",fighting&&bossT<=10);
@@ -1375,7 +1377,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-2320";
+const APPVER="2026.12.08-0822";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
