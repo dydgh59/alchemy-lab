@@ -748,7 +748,7 @@ buildQB();
 // ===== 효과음 (Web Audio로 직접 합성, 외부 파일 없음) =====
 let sfxOn=true;try{sfxOn=localStorage.getItem("alchemy.sfx")!=="off"}catch(e){}
 let AC=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}smpLoad()}if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
 function tone(f,t0,dur,{type="sine",vol=.2,to=null,attack=.005}={}){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t0);
  if(to)o.frequency.exponentialRampToValueAtTime(to,c.currentTime+t0+dur);g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(vol,c.currentTime+t0+attack);
  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.02)}
@@ -786,7 +786,24 @@ let RT=null,RBUF=null;function rattleBuf(c){if(RBUF)return RBUF;const sr=c.sampl
   for(let i=0;i<sr*.035&&s0+i<L;i++){const t=i/sr;lp+=br*((Math.random()*2-1)-lp);d[s0+i]+=a*(lp*Math.exp(-t/dk)+.5*Math.sin(2*Math.PI*(f0-800*t)*t)*Math.exp(-t/.012))}
   t0+=Math.random()<.1?.16+Math.random()*.12:.045+Math.random()*.095}
  for(let i=0;i<L;i++)d[i]=Math.max(-1,Math.min(1,d[i]));return RBUF=b}
-SFX.shot=()=>{const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rattleBuf(c);src.loop=true;src.playbackRate.value=.94+Math.random()*.12;
+// 사용자 효과음 파일(assets/v3/sfx, 종류마다 2개): 총 6등급 + 피격 5종. 못 받았으면 합성 소리로 대신
+window.__sfx=()=>({n:Object.values(SMP).reduce((a,l)=>a+l.length,0),gun:(VOX.gun||[]).length,hit:(VOX.hit||[]).length,rt:!!RT});
+const SMPN=["gun_common","gun_uncommon","gun_heroic","gun_legendary","gun_mythic","gun_transcend","hit_slime","hit_golem","hit_robot","hit_cosmic","hit_crit"],SMP={},VOX={};let smpGo=false;
+function smpLoad(){if(smpGo||!AC)return;smpGo=true;SMPN.forEach(n=>[1,2].forEach(k=>fetch(`assets/v3/sfx/${n}_${k}.ogg`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{(SMP[n]=SMP[n]||[]).push(buf)}).catch(()=>{})))}
+// 귀 피로 줄이기: 종류별로 로우패스(날카로운 고음 깎기) + 살짝 눌러 주는 컴프레서
+const SBUS={};function smpBus(pool,lp){if(SBUS[pool])return SBUS[pool];const c=AC,f=c.createBiquadFilter(),k=c.createDynamicsCompressor();f.type="lowpass";f.frequency.value=lp;f.Q.value=.5;
+ k.threshold.value=-20;k.ratio.value=4;k.attack.value=.003;k.release.value=.15;f.connect(k).connect(c.destination);return SBUS[pool]=f}
+function smp(n,o){const L=SMP[n];if(!L||!L.length)return false;const c=AC,s=c.createBufferSource(),g=c.createGain(),pool=o.pool||"x",max=o.max||3;
+ s.buffer=L[Math.floor(Math.random()*L.length)];s.playbackRate.value=o.rate||1;g.gain.value=o.vol;s.connect(g).connect(smpBus(pool,o.lp||20000));s.start(c.currentTime+(o.when||0));
+ const V=VOX[pool]=VOX[pool]||[];V.push(s);s.onended=()=>{const i=V.indexOf(s);if(i>=0)V.splice(i,1)};while(V.length>max){const x=V.shift();try{x.stop()}catch(e){}}return true}
+// 총소리: 도감 등급 → 파일(차원=신화를 낮게, 초월=초월을 낮게). 발마다 군인 하나를 골라 간격·음높이·세기를 흔들고, 가끔 쉬거나 두 발
+const GSND=[0,"gun_common","gun_uncommon","gun_heroic","gun_legendary","gun_mythic","gun_mythic","gun_transcend","gun_transcend"],GRATE=[1,1,1,1,1,1,.88,1,.86];
+function gunSnd(lvs){if(!lvs||!lvs.length||!SMP.gun_common)return false;
+ // 군인마다 자기 총 등급 소리로 따로, 제멋대로 쏨(평균 1초에 1.5발쯤) → 여러 총소리가 섞여 들림
+ lvs.forEach(lv=>{if(Math.random()>.22)return;const g=grade(lv);
+  smp(GSND[g],{vol:.06+Math.random()*.05,rate:GRATE[g]*(.93+Math.random()*.14),when:Math.random()*.13,pool:"gun",max:4,lp:3200})});return true}
+SFX.hit=o=>{if(!o.crit&&Math.random()<.5)return;const n=o.crit?"hit_crit":"hit_"+o.fam;if(smp(n,{vol:o.crit?.24:.18,rate:.94+Math.random()*.12,pool:"hit",max:2,lp:4500}))return;SFX["hit_"+(o.fam==="cosmic"?"robot":o.fam)]()};
+SFX.shot=lvs=>{if(gunSnd(lvs))return;const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rattleBuf(c);src.loop=true;src.playbackRate.value=.94+Math.random()*.12;
   f.type="lowpass";f.frequency.value=1500;f.Q.value=.4;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.09,now+.06);src.connect(f).connect(g).connect(c.destination);src.start(now,Math.random()*2.6);RT={src,g,stop:0}}
  clearTimeout(RT.stop);RT.stop=setTimeout(()=>{const r=RT;RT=null;if(!r)return;const t=AC.currentTime;r.g.gain.cancelScheduledValues(t);r.g.gain.setValueAtTime(r.g.gain.value,t);r.g.gain.linearRampToValueAtTime(0,t+.18);r.src.stop(t+.2)},320)};
 SFX.merge=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.05,.16,{type:"triangle",vol:.12}))};
@@ -1066,7 +1083,7 @@ function explode(){const ar=$("arena"),gi=$("golem");if(!ar||!gi)return;const A2
  for(let i=0;i<16;i++){const d=document.createElement("i");d.className="spk big";d.style.left=cx+"px";d.style.top=cy+"px";d.style.setProperty("--a",(i*22.5+Math.random()*15)+"deg");d.style.setProperty("--x",((Math.random()-.5)*220)+"px");d.style.setProperty("--y",(-30-Math.random()*90)+"px");ar.appendChild(d);setTimeout(()=>d.remove(),900)}}
 function cheer(){document.querySelectorAll("#squad .sd").forEach(m=>{const b=m.querySelector(".bd");if(!b||!+m.dataset.lv)return;b.src=simg(+m.dataset.lv,"cheer");m.classList.remove("cheer");void m.offsetWidth;m.classList.add("cheer");
   setTimeout(()=>{m.classList.remove("cheer");b.src=simg(+m.dataset.lv,"aim")},1100)})}
-let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");const big=volN++%4===3;setTimeout(()=>{t.classList.remove("hit","big");void t.offsetWidth;t.classList.add(big?"big":"hit");if(volN%8===0)famHit(true);else if(volN%2)famHit(false);if(big){const ar=$("arena");ar.classList.remove("shk");void ar.offsetWidth;ar.classList.add("shk");debris(3,false);sfx("hit_"+(FAM==="cosmic"?"robot":FAM))}},180);sfx("shot")}
+let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");const big=volN++%4===3;setTimeout(()=>{t.classList.remove("hit","big");void t.offsetWidth;t.classList.add(big?"big":"hit");if(volN%8===0)famHit(true);else if(volN%2)famHit(false);if(big){const ar=$("arena");ar.classList.remove("shk");void ar.offsetWidth;ar.classList.add("shk");debris(3,false);sfx("hit",{fam:FAM,crit:volN%8===0})}},180);sfx("shot",[...document.querySelectorAll("#arena .sd")].map(m=>+m.dataset.lv).filter(Boolean))}
 function floater(n){if($("v-battle").hidden){return}const r=$("arena"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(55+Math.random()*25)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);}
 
 // ===== 화려한 전투: 종류별 피격·치명타, 몬스터 공격, 보스 연출 =====
@@ -1357,7 +1374,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-2220";
+const APPVER="2026.12.07-2249";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
