@@ -118,7 +118,11 @@ main{max-width:720px;margin:0 auto;padding:12px max(3vw,10px) 24px}
 .bhead{display:flex;align-items:center;gap:8px;margin:12px 0 8px}
 .bhead b{font:400 18px "Jua";display:flex;align-items:center;gap:4px}
 .bhead b img{width:24px;height:24px}
-.bhead .info{font-size:12px;color:var(--mute);flex:1;line-height:1.35}
+.bhead .info{font-size:12px;color:var(--mute);flex:1;min-width:0;line-height:1.35}
+.bchips{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;overflow:hidden}
+.bhead .chip2{height:28px;font-size:14px;padding:0 8px;flex:none;gap:2px}
+@media(max-width:440px){.bhead .bt{display:none}.bhead{gap:6px}.bhead .chip2{font-size:13px;padding:0 6px}}
+@media(max-width:350px){.bhead .chip2 small{display:none}.bhead .chip2{padding:0 5px}}
 .sbtn{height:36px;border-radius:10px;border:2px solid var(--line);background:var(--paper);font:400 15px "Jua";padding:0 10px;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap}
 .sbtn img{width:22px;height:22px}
 .queue{display:flex;gap:6px;align-items:center;overflow-x:auto;margin-bottom:8px}
@@ -418,7 +422,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
    </div>
    <div class="tbar" id="tbar"><i id="tmbar"></i></div>
   </div>
-  <div class="bhead"><b><img src="assets/v3/ico/merge.webp" alt="">무기고</b><span class="info" id="binfo"></span><button class="sbtn" id="sortb">↕ 정렬</button><button class="sbtn qh" id="helpb" aria-label="도움말">?</button></div>
+  <div class="bhead"><b><img src="assets/v3/ico/merge.webp" alt=""><span class="bt">무기고</span></b><span class="info" id="binfo"></span><button class="sbtn qh" id="sortb" aria-label="정렬" title="정렬">⇅</button><button class="sbtn qh" id="helpb" aria-label="도움말">?</button></div>
   <div class="queue" id="queue"></div>
   <div class="board" id="board"></div>
   <div class="selbar" id="selbar"></div>
@@ -444,7 +448,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  <div class="gribbon" id="newT">NEW!</div><img class="bigc" id="newImg" alt=""><div class="newname" id="newSub"></div><div class="chips" id="newMeta"></div>
  <button class="btn brass" id="newOk">획득!</button></div></div>
 <div class="ov" id="ovHelp"><div class="pop help" role="dialog" aria-modal="true"><h2>플레이 방법</h2>
- <ul><li><b>합체</b> 같은 레벨 총을 끌어다 겹치기</li><li><b>출격</b> 레벨 높은 5자루(<i class="dot"></i>)를 군인이 듦</li><li><b>도전</b> 30초 안에 몬스터 격파</li><li><b>탄약</b> 퀴즈 정답 · 골렘 격파 · 모의고사</li><li><b>무기 소환</b> 정답이 쌓일수록 높은 레벨</li><li><b>분해</b> 총을 눌러 고른 뒤 분해 버튼</li></ul>
+ <ul><li><b>합체</b> 같은 레벨 총을 끌어다 겹치기</li><li><b>출격</b> 레벨 높은 5자루(<i class="dot"></i>)를 군인이 듦</li><li><b>도전</b> 30초 안에 몬스터 격파</li><li><b>탄약</b> 퀴즈 정답 · 골렘 격파 · 모의고사</li><li><b>무기 소환</b> 정답이 쌓일수록 높은 레벨</li><li><b>분해</b> 총을 눌러 고른 뒤 분해 버튼</li><li><b>무기고 칩</b> 🔫 칸 · 🎯 필요한 초당 피해 · 탄약 +N 격파 보상</li><li><b>⇅</b> 레벨 순 정렬</li></ul>
  <button class="btn brass" id="helpOk">확인</button></div></div>
 <div class="ov" id="ovEnh"><div class="pop" role="dialog" aria-modal="true" aria-labelledby="enhT">
  <h2 id="enhT">소환 강화</h2><p>높은 레벨 확률 UP · 영구 적용</p>
@@ -928,7 +932,7 @@ function renderBattle(){
  $("scost").innerHTML=`<i class="am"></i>${fmt(c)}`;$("summon").disabled=ammo<c||full;
  $("enhlv").textContent=enh>=G.enhMax?"MAX":`${enh} / ${G.enhMax}단계`;
  const need=G.bossHp(stage)/G.bossTime;
- $("binfo").innerHTML=`<span class="chips" style="justify-content:flex-start"><span class="chip2${full?" warn":""}">🔫 ${board.filter(v=>v).length}/${G.cells}${full?" FULL":""}</span><span class="chip2">🎯 ${fmt(need)}<small>/초</small></span><span class="chip2">🎁<i class="am"></i>${fmt(G.killAmmo(stage))}</span></span>`;
+ $("binfo").innerHTML=`<span class="bchips"><span class="chip2${full?" warn":""}" title="무기 칸">🔫 ${board.filter(v=>v).length}/${G.cells}</span><span class="chip2" title="필요한 초당 피해">🎯 ${fmt(need)}<small>/초</small></span><span class="chip2" title="격파 보상 탄약"><i class="am"></i>+${fmt(G.killAmmo(stage))}</span></span>`;
  $("queue").innerHTML=queue.length?`<b>대기 ${queue.length}</b>`+queue.slice(0,12).map(lv=>`<img src="${gimg(lv)}" alt="${esc(gname(lv))}" style="${gstyle(lv)};background:radial-gradient(circle,var(--g1),var(--g2))">`).join(""):"";
  renderBoard();renderSel();
 }
@@ -1350,7 +1354,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-2053";
+const APPVER="2026.12.07-2141";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
