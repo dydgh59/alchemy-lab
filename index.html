@@ -1210,7 +1210,7 @@ function nextQ(){
  const id=deck.shift();curQ=QB.questions.find(q=>q.id===id)||null;save();
 }
 function bonusFor(n){let b=0;G.streak.forEach(([k,v])=>{if(n>=k)b=v});return b}
-function wbadge(){const n=wrongQs().length,d=dueQs().length;$("wbadge").hidden=!n;$("wbadge").textContent=d?`${d}!`:n}
+function wbadge(){const n=wrongQs().length,d=dueQs().length;$("wbadge").hidden=!n;$("wbadge").textContent=d?`복습 ${d}`:n;$("wbadge").title=d?`오늘 복습할 문제 ${d}개`:`오답 ${n}개`}
 function gainTile(lv){return `<span class="gt" style="${gstyle(lv)}"><img src="${gimg(lv)}" alt=""></span>`}
 // 풀고 나면 보기마다 왜 맞고 틀린지 (문제의 "why": 보기 순서대로)
 const whyOf=(q,i)=>q&&Array.isArray(q.why)&&q.why[i]?`<small class="why">${i===q.answer?"⭕":"❌"} ${mx(q.why[i])}</small>`:"";
@@ -1350,7 +1350,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-1945";
+const APPVER="2026.12.07-2004";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
