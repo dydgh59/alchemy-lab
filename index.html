@@ -272,6 +272,28 @@ sup{font-size:.7em;line-height:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:380px){h1{font-size:18px}.field{height:150px}.gname{font-size:16px}.board{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}}
 .sndrow{display:flex;gap:8px;margin-bottom:12px}.sndrow .btn{flex:1;margin:0}.sndrow .btn.off{opacity:.55;filter:grayscale(.8)}
+/* 종류별 타격: 슬라임 말랑 출렁, 로봇 지직(파란 번쩍) */
+#target[data-f=slime].hit #golem{animation:shit .22s ease-out}@keyframes shit{0%{filter:brightness(1.8)}30%{transform:scale(1.14,.86)}60%{transform:scale(.93,1.08)}85%{transform:scale(1.03,.97)}}
+#target[data-f=slime].big #golem{animation:sbig .4s ease-out}@keyframes sbig{0%{filter:brightness(2.2)}20%{transform:translateX(8px) scale(1.25,.75)}45%{transform:translateX(-3px) scale(.88,1.15)}70%{transform:scale(1.07,.94)}}
+#target[data-f=robot].hit #golem{animation:rhit .14s steps(3)}@keyframes rhit{0%{filter:brightness(2) hue-rotate(-30deg) saturate(.6)}50%{transform:translateX(6px)}100%{transform:translateX(-2px)}}
+#target[data-f=robot].big #golem{animation:rbig .26s steps(4)}@keyframes rbig{0%{filter:brightness(2.6) saturate(0) drop-shadow(0 0 10px #8cf)}35%{transform:translateX(12px) skewX(-4deg)}70%{transform:translateX(-5px)}}
+#target[data-f=slime] .crk{display:none}
+#target[data-f=robot] .crk.c3{filter:drop-shadow(0 0 4px rgba(120,200,255,.95))}
+#target[data-f=slime].gone #golem{animation:sgone .22s forwards}@keyframes sgone{50%{transform:scale(1.45,.45);opacity:1}to{transform:scale(1.9,.15);opacity:0}}
+.db.slime{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85) 0 18%,var(--c) 45%)}
+.db.slime.big{width:15px;height:15px;border-radius:50%}
+.db.robot{border-radius:1px;width:7px;height:5px}.db.robot.big{width:13px;height:9px;border-radius:1px 4px 1px 3px}
+.spk{position:absolute;z-index:6;width:12px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe27a,#fff);pointer-events:none;transform:rotate(var(--a));animation:spk .35s ease-out forwards;box-shadow:0 0 5px #ffb340}
+.spk.big{width:18px;height:3px;animation-duration:.6s}
+@keyframes spk{to{transform:translate(var(--x,30px),var(--y,-20px)) rotate(var(--a));opacity:0}}
+.blob{position:absolute;z-index:6;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9) 0 16%,var(--sc,#6fd36a) 45%,color-mix(in srgb,var(--sc,#6fd36a) 70%,#000));animation:blob .9s cubic-bezier(.25,.6,.5,1) forwards}
+@keyframes blob{60%{transform:translate(calc(var(--x)*.8),var(--y)) scale(1.05,.95)}100%{transform:translate(var(--x),calc(var(--y) + 110px)) scale(1.4,.4);opacity:0}}
+.puddle{position:absolute;z-index:4;height:22px;transform:translate(-50%,-70%) scale(.2,.2);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--sc,#6fd36a) 85%,#fff) 0 30%,var(--sc,#6fd36a) 55%,transparent 72%);animation:puddle 1.2s ease-out forwards}
+@keyframes puddle{25%{transform:translate(-50%,-70%) scale(1,1);opacity:.95}100%{transform:translate(-50%,-70%) scale(1.15,.8);opacity:0}}
+.fball{position:absolute;z-index:7;transform:translate(-50%,-50%) scale(.2);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 12%,#ffe27a 25%,#ff8a1f 45%,rgba(200,40,0,.6) 62%,transparent 72%);animation:fball .55s ease-out forwards;mix-blend-mode:screen}
+@keyframes fball{40%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.smoke{position:absolute;z-index:6;transform:translate(-50%,-50%) scale(.4);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(70,70,75,.85),rgba(50,50,55,.5) 50%,transparent 70%);animation:smoke 1.3s ease-out forwards}
+@keyframes smoke{15%{opacity:.9}100%{transform:translate(calc(-50% + var(--x)),calc(-50% - 90px)) scale(1.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -660,6 +682,12 @@ SFX.shot=()=>{const c=AC,now=c.currentTime;if(!RT){const src=c.createBufferSourc
 SFX.merge=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.05,.16,{type:"triangle",vol:.12}))};
 SFX.summon=()=>{noise(0,.18,{vol:.08,freq:800,to:3000,q:2});tone(520,.08,.12,{type:"triangle",vol:.1,to:1040})};
 SFX.scrap=()=>{for(let i=0;i<3;i++)noise(i*.05,.06,{vol:.1,freq:3500,q:5});SFX.coin()};
+// 몬스터 종류별 타격·처치 소리
+SFX.hit_slime=()=>{tone(180,0,.12,{vol:.16,to:420});tone(420,.06,.1,{vol:.08,to:200});noise(0,.1,{vol:.06,freq:700,type:"lowpass"})};
+SFX.hit_golem=()=>{noise(0,.09,{vol:.12,freq:1800,q:2});tone(120,0,.1,{vol:.18,to:70})};
+SFX.hit_robot=()=>{[1870,2790,4130].forEach((f,i)=>tone(f,0,.18-i*.04,{type:"square",vol:.025}));tone(240,0,.08,{type:"square",vol:.05,to:160})};
+SFX.splat=()=>{noise(0,.35,{vol:.22,freq:900,to:150,type:"lowpass"});tone(320,0,.18,{vol:.2,to:90});for(let i=0;i<4;i++)tone(500+Math.random()*500,.12+i*.07,.08,{vol:.07,to:1200+Math.random()*400})};
+SFX.blast=()=>{SFX.boom();noise(.02,.9,{vol:.18,freq:2500,to:300,q:.6});for(let i=0;i<6;i++)noise(.15+i*.08,.04,{vol:.08,freq:5000,q:6})};
 SFX.boom=()=>{noise(0,.6,{vol:.25,freq:600,to:80,type:"lowpass"});tone(90,0,.4,{vol:.3,to:35})};
 // ===== 배경음악 (Web Audio로 직접 합성, 파일 없음) =====
 // 20레벨마다 곡이 바뀜: 1 귀여운 슬라임 → 2 모험 → 3 묵직한 골렘 행진 → 4 전자 전투 → 5 웅장한 최종전
@@ -685,7 +713,12 @@ const GOLEMS=["자갈 슬라임", "흙 슬라임", "풀 슬라임", "물 슬라�
 const MAXROCK=GOLEMS.length;
 const TIERC=[["#8a919c","#4b515b"],["#6f9a4f","#33502a"],["#2fa3a3","#145858"],["#3b82d0","#1b3f75"],["#8d5bd6","#432474"],["#5552c9","#25246b"],["#d2702c","#6e2c0e"],["#e0b13a","#7a5410"],["#3e3f9e","#120f3a"],["#ff7ab6","#4a6cff"]];
 const golemOf=n=>{const k=Math.min(n,MAXROCK);return {lv:k,name:GOLEMS[k-1],img:`${A}mon/m${p3(k)}.webp`,t:Math.floor((k-1)/10)}};
-const DEB=["#8d8a84","#6f6a62","#b3ada3"];
+const DEB=["#8d8a84","#6f6a62","#b3ada3"],MDEB=["#9aa3ad","#5f6873","#c9d1d9"];
+// 몬스터 종류: 1~30 슬라임(말랑·철퍽), 31~60 골렘(돌 부서짐), 61~ 전투로봇(불꽃·폭발)
+const famOf=s=>s<=30?"slime":s<=60?"golem":"robot";let FAM="slime",SLC="#6fd36a";const SLCC={};
+function slimeColor(img,lv){if(SLCC[lv]){SLC=SLCC[lv];$("arena").style.setProperty("--sc",SLC);return}const go=()=>{try{const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d");x.drawImage(img,0,0,32,32);
+ const d=x.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){const a=d[i+3],mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(a>200&&mx>70&&mx-mn>40){r+=d[i];g+=d[i+1];b+=d[i+2];n++}}
+ if(n){SLC=`rgb(${r/n|0},${g/n|0},${b/n|0})`;SLCC[lv]=SLC;$("arena").style.setProperty("--sc",SLC)}}catch(e){}};if(img.complete&&img.naturalWidth)go();else img.addEventListener("load",go,{once:true})}
 
 // ===== 상태와 저장 (키 alchemy.v2. 2026-12 대개편: merge:2. 그 전 저장은 게임 진행만 새로 시작, 공부 기록은 유지) =====
 const KEY2="alchemy.v2";
@@ -750,7 +783,7 @@ function drainQueue(){let moved=false;while(queue.length){const i=freeCell();if(
 // ===== 전투 화면 =====
 function renderBattle(){
  const g=golemOf(stage);renderSquad();
- const gi=$("golem");if(gi.dataset.lv!==String(g.lv)){gi.dataset.lv=g.lv;gi.src=g.img;gi.alt=g.name;$("crk").style.setProperty("--gm",`url("${g.img}")`)}
+ const gi=$("golem");if(gi.dataset.lv!==String(g.lv)){gi.dataset.lv=g.lv;gi.src=g.img;gi.alt=g.name;$("crk").style.setProperty("--gm",`url("${g.img}")`)}FAM=famOf(stage);$("target").dataset.f=FAM;if(FAM==="slime")slimeColor(gi,g.lv);
  $("bname").textContent=`Lv.${stage} ${g.name}`;{const bg=`assets/v3/bg/a${Math.min(5,Math.ceil(stage/20))}.webp`,ar=$("arena");if(ar.dataset.bg!==bg){ar.dataset.bg=bg;ar.style.backgroundImage=`url("${bg}")`}bgmStage(stage)}
  $("bsub").textContent=stage>MAXROCK?"끝판 반복":"";
  updHp();
@@ -870,26 +903,36 @@ function shoot(){const ar=$("arena");if(!ar)return;const AR=ar.getBoundingClient
   p.style.width=(t>=3?64:kind==="b1"?34:44)+"px";p.style.left=x+"px";p.style.top=y+"px";p.style.setProperty("--dx",dx+"px");p.style.setProperty("--dy",dy+"px");p.style.setProperty("--a",Math.atan2(dy,dx)+"rad");
   ar.appendChild(p);setTimeout(()=>{p.remove();const h=document.createElement("img");h.className="hx";h.src=fxImg(t,"h"+(1+Math.floor(Math.random()*3)));h.style.left=tx+"px";h.style.top=ty+"px";h.style.width=Math.round(40+t*6)+"px";ar.appendChild(h);setTimeout(()=>h.remove(),380);if(Math.random()<.35)debris(1,false)},180)},i*22)})}
 function debris(n,big){const ar=$("arena"),T=$("golem");if(!ar||!T)return;const A2=ar.getBoundingClientRect(),R=T.getBoundingClientRect(),cx=R.left-A2.left+R.width/2,cy=R.top-A2.top+R.height*.55;
- for(let i=0;i<n;i++){const d=document.createElement("i");d.className="db"+(big?" big":"");d.style.left=(cx+(Math.random()-.5)*(big?R.width*.7:20))+"px";d.style.top=(cy+(Math.random()-.5)*(big?R.height*.6:16))+"px";
-  d.style.setProperty("--c",DEB[i%3]);d.style.setProperty("--x",((big?-70:-40)+Math.random()*(big?140:60))+"px");d.style.setProperty("--y",(-(big?20:10)-Math.random()*(big?50:34))+"px");ar.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+ for(let i=0;i<n;i++){const d=document.createElement("i");d.className="db"+(big?" big":"")+(FAM==="golem"?"":" "+FAM);d.style.left=(cx+(Math.random()-.5)*(big?R.width*.7:20))+"px";d.style.top=(cy+(Math.random()-.5)*(big?R.height*.6:16))+"px";
+  d.style.setProperty("--c",FAM==="slime"?SLC:FAM==="robot"?MDEB[i%3]:DEB[i%3]);if(FAM==="robot"&&i%2===0){d.className="spk";d.style.setProperty("--a",(Math.random()*360)+"deg")}d.style.setProperty("--x",((big?-70:-40)+Math.random()*(big?140:60))+"px");d.style.setProperty("--y",(-(big?20:10)-Math.random()*(big?50:34))+"px");ar.appendChild(d);setTimeout(()=>d.remove(),1000)}}
 function shatter(){const ar=$("arena"),gi=$("golem");if(!ar||!gi||!gi.src)return;const A2=ar.getBoundingClientRect(),R=gi.getBoundingClientRect();if(!R.width)return;
  const fl=document.createElement("i");fl.className="flash";ar.appendChild(fl);setTimeout(()=>fl.remove(),500);ar.classList.remove("shk","shk2");void ar.offsetWidth;ar.classList.add("shk2");setTimeout(()=>ar.classList.remove("shk2"),520);
  const N=3,M=3,w=R.width/N,h=R.height/M;for(let i=0;i<N;i++)for(let j=0;j<M;j++){const s=document.createElement("i");s.className="shard";
   s.style.cssText=`left:${R.left-A2.left+i*w}px;top:${R.top-A2.top+j*h}px;width:${w}px;height:${h}px;background-image:url("${gi.src}");background-size:${R.width}px ${R.height}px;background-position:${-i*w}px ${-j*h}px;clip-path:polygon(${[[0,10+Math.random()*20],[20+Math.random()*30,0],[100,Math.random()*25],[100-Math.random()*15,100],[Math.random()*30,100-Math.random()*15]].map(([a,b])=>a+"% "+b+"%").join(",")})`;
   s.style.setProperty("--x",((i-1)*(40+Math.random()*50)+(Math.random()-.5)*30)+"px");s.style.setProperty("--y",(-30-Math.random()*50+j*20)+"px");s.style.setProperty("--r",((Math.random()-.5)*300)+"deg");s.style.animationDelay=(Math.random()*.06)+"s";
   ar.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function splat(){const ar=$("arena"),gi=$("golem");if(!ar||!gi)return;const A2=ar.getBoundingClientRect(),R=gi.getBoundingClientRect();if(!R.width)return;
+ ar.classList.remove("shk","shk2");void ar.offsetWidth;ar.classList.add("shk");const cx=R.left-A2.left+R.width/2,by=R.bottom-A2.top;
+ const pd=document.createElement("i");pd.className="puddle";pd.style.left=cx+"px";pd.style.top=by+"px";pd.style.width=R.width*1.1+"px";ar.appendChild(pd);setTimeout(()=>pd.remove(),1300);
+ for(let i=0;i<14;i++){const b=document.createElement("i");b.className="blob";const sz=8+Math.random()*16;b.style.cssText=`left:${cx+(Math.random()-.5)*R.width*.5}px;top:${by-R.height*(.2+Math.random()*.4)}px;width:${sz}px;height:${sz}px`;
+  b.style.setProperty("--x",((Math.random()-.5)*R.width*1.6)+"px");b.style.setProperty("--y",(-40-Math.random()*70)+"px");ar.appendChild(b);setTimeout(()=>b.remove(),1000)}}
+function explode(){const ar=$("arena"),gi=$("golem");if(!ar||!gi)return;const A2=ar.getBoundingClientRect(),R=gi.getBoundingClientRect();if(!R.width)return;const cx=R.left-A2.left+R.width/2,cy=R.top-A2.top+R.height*.55;
+ const fb=document.createElement("i");fb.className="fball";fb.style.left=cx+"px";fb.style.top=cy+"px";fb.style.width=fb.style.height=R.width*1.1+"px";ar.appendChild(fb);setTimeout(()=>fb.remove(),600);
+ for(let i=0;i<7;i++){const k=document.createElement("i");k.className="smoke";const sz=R.width*(.3+Math.random()*.3);k.style.cssText=`left:${cx+(Math.random()-.5)*R.width*.7}px;top:${cy+(Math.random()-.5)*R.height*.4}px;width:${sz}px;height:${sz}px;animation-delay:${.1+Math.random()*.25}s`;
+  k.style.setProperty("--x",((Math.random()-.5)*40)+"px");ar.appendChild(k);setTimeout(()=>k.remove(),1700)}
+ for(let i=0;i<16;i++){const d=document.createElement("i");d.className="spk big";d.style.left=cx+"px";d.style.top=cy+"px";d.style.setProperty("--a",(i*22.5+Math.random()*15)+"deg");d.style.setProperty("--x",((Math.random()-.5)*220)+"px");d.style.setProperty("--y",(-30-Math.random()*90)+"px");ar.appendChild(d);setTimeout(()=>d.remove(),900)}}
 function cheer(){document.querySelectorAll("#squad .sd").forEach(m=>{const b=m.querySelector(".bd");if(!b||!+m.dataset.lv)return;b.src=simg(+m.dataset.lv,"cheer");m.classList.remove("cheer");void m.offsetWidth;m.classList.add("cheer");
   setTimeout(()=>{m.classList.remove("cheer");b.src=simg(+m.dataset.lv,"aim")},1100)})}
-let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");const big=volN++%4===3;setTimeout(()=>{t.classList.remove("hit","big");void t.offsetWidth;t.classList.add(big?"big":"hit");if(big){const ar=$("arena");ar.classList.remove("shk");void ar.offsetWidth;ar.classList.add("shk");debris(3,false)}},180);sfx("shot")}
+let volN=0;function volley(){if($("v-battle").hidden)return;shoot();const t=$("target");const big=volN++%4===3;setTimeout(()=>{t.classList.remove("hit","big");void t.offsetWidth;t.classList.add(big?"big":"hit");if(big){const ar=$("arena");ar.classList.remove("shk");void ar.offsetWidth;ar.classList.add("shk");debris(3,false);sfx("hit_"+FAM)}},180);sfx("shot")}
 function floater(n){if($("v-battle").hidden){return}const r=$("arena"),el=document.createElement("div");el.className="dmg";el.textContent="-"+fmt(n);el.style.left=(55+Math.random()*25)+"%";r.appendChild(el);setTimeout(()=>el.remove(),800);}
 // 개념 노트: 골렘 Lv.N을 부수면 N번째 노트(과목 번갈아). 이미 열렸으면 아직 안 열린 가장 앞 노트
 function nextNote(){const b=BOSSES[stage-1];return b&&!cleared[b.id]?b:BOSSES.find(x=>!cleared[x.id])}
 function kill(){
- const g=golemOf(stage),gain=G.killAmmo(stage),nb=nextNote(),first=!!nb;
+ const fam=famOf(stage),g=golemOf(stage),gain=G.killAmmo(stage),nb=nextNote(),first=!!nb;
  if(first)cleared[nb.id]=1;kills++;addAmmo(gain);stage++;bossHp=G.bossHp(stage);bossT=G.bossTime;fails=0;fighting=false;save();
- if(!$("v-battle").hidden){shatter();debris(18,true);debris(12,false);cheer();$("target").classList.add("gone");
+ if(!$("v-battle").hidden){FAM=fam;if(fam==="slime")splat();else{shatter();if(fam==="robot")explode()}debris(18,true);debris(12,false);cheer();$("target").classList.add("gone");
   setTimeout(()=>{$("target").classList.remove("gone");renderBattle();$("target").classList.add("come");setTimeout(()=>$("target").classList.remove("come"),500)},500);
-  const k=document.createElement("div");k.className="kill";k.textContent=`${g.name} 격파!`;$("arena").appendChild(k);setTimeout(()=>k.remove(),1100);sfx("boom");setTimeout(()=>sfx("win"),250)}
+  const k=document.createElement("div");k.className="kill";k.textContent=`${g.name} 격파!`;$("arena").appendChild(k);setTimeout(()=>k.remove(),1100);sfx(fam==="slime"?"splat":fam==="robot"?"blast":"boom");setTimeout(()=>sfx("win"),250)}
  else renderBattle();
  toast(first?`💥 격파! 탄약 +${fmt(gain)} · 📖 「${nb.n}」 노트 해금`:`💥 격파! 탄약 +${fmt(gain)}`,first?2600:1600);
 }
@@ -1118,7 +1161,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-0950";
+const APPVER="2026.12.07-1018";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
