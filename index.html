@@ -947,7 +947,7 @@ function renderBoard(){
  popCell=-1;
 }
 // 총 그림을 미리 받아 둔다(합칠 때 새 그림이 늦게 떠서 비어 보이지 않게)
-setTimeout(()=>{for(let lv=1;lv<=MAXLV;lv++){const im=new Image();im.src=gimg(lv)}for(let t=1;t<=5;t++)["m1","b1","b3","h1","h2","h3"].forEach(k=>{const im=new Image();im.src=`${A}fx/t${t}${k}.webp`})},800);
+setTimeout(()=>{for(let lv=1;lv<=MAXLV;lv++){const im=new Image();im.src=gimg(lv)}for(let t=1;t<=5;t++)["h1","h2","h3"].forEach(k=>{const im=new Image();im.src=`${A}fx/t${t}${k}.webp`})},800);
 function renderSel(){
  if(sel<0||!board[sel]){$("selbar").innerHTML=`<span class="chip2">⚔️ 부대 DPS <b style="color:var(--glow);margin-left:4px">${fmt(totalDps())}</b></span><span class="small" style="margin:0">끌어다 겹치면 합체!</span>`;return}
  const lv=board[sel],v=scrapValue(lv);
@@ -1350,7 +1350,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.07-2004";
+const APPVER="2026.12.07-2053";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
@@ -1404,7 +1404,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dq&&dqRol
 load();if(gxNew)save();dqRoll();$("ammo").textContent=fmt(ammo);drainQueue();wbadge();renderBattle();dqDot();
 // 로딩 화면: 전투에 바로 쓰는 그림(아이콘·군인·총 45·이펙트·지금 골렘)을 미리 받는다. 두 번째부터는 저장본이라 금방 끝남
 {const L=["ico/ammo","ico/quiz","ico/merge","ico/boss","sold2/t1stand","sold2/t1aim","sold2/t1cheer","sold2/t2stand","sold2/t2aim","sold2/t2cheer","sold2/t3stand","sold2/t3aim","sold2/t3cheer","sold2/t5aim","sold2/t6aim","sold2/t7aim"].map(x=>`${A}${x}.webp`);for(let lv=1;lv<=MAXLV;lv++)L.push(gimg(lv));
- for(let t=1;t<=5;t++)["m1","b1","b2","b3","h1","h2","h3"].forEach(k=>L.push(`${A}fx/t${t}${k}.webp`));L.push(golemOf(stage).img,golemOf(stage+1).img);
+ for(let t=1;t<=5;t++)["h1","h2","h3"].forEach(k=>L.push(`${A}fx/t${t}${k}.webp`));L.push(golemOf(stage).img,golemOf(stage+1).img);
  let n=0,done=false;const t0=Date.now(),fin=()=>{if(done)return;done=true;const b=$("boot");b.classList.add("out");setTimeout(()=>b.remove(),400);sqKey="";renderSquad()};
  const step=()=>{n++;$("bootbar").style.width=(n/L.length*100).toFixed(0)+"%";if(n>=L.length)setTimeout(fin,Math.max(0,350-(Date.now()-t0)))};
  L.forEach(u=>{const im=new Image();im.onload=im.onerror=step;im.src=u});setTimeout(fin,10000)}
