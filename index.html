@@ -400,14 +400,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #autob{flex:none;height:34px;font-size:13px;padding:0 10px;margin-left:auto}
 #autob.on{border-color:#ffb347;color:#ffd76a}
 .aboom{position:fixed;z-index:60;pointer-events:none;width:0;height:0}
-.aboom img{position:absolute;width:84px;left:-42px;top:-42px;filter:drop-shadow(0 0 8px var(--g1)) drop-shadow(0 0 3px #fff);animation:abg .5s ease-in forwards}
-@keyframes abg{0%{transform:scale(.4) translateY(30px);opacity:0}40%{transform:scale(1.15);opacity:1}70%{transform:scale(1) rotate(-8deg)}100%{transform:scale(1.5);opacity:0;filter:brightness(3)}}
-.aboom .ab1{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd76a 25%,#ff7a2a 50%,rgba(255,80,0,0) 70%);transform:scale(0);animation:abb .45s .32s ease-out forwards}
-@keyframes abb{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.7);opacity:0}}
-.aboom s{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffd76a;box-shadow:0 0 6px #ff9a2a;opacity:0;animation:abs .5s .34s ease-out forwards}
-@keyframes abs{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(80px) scale(.4)}}
-.aboom b{position:absolute;left:-60px;width:120px;top:-14px;text-align:center;font:400 24px "Jua";color:#ffe9a8;text-shadow:0 2px 0 #000;opacity:0;animation:abt .7s .38s ease-out forwards;white-space:nowrap}
-@keyframes abt{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-56px)}}
+.aboom img{position:absolute;width:64px;left:-32px;top:-32px;filter:drop-shadow(0 0 8px var(--g1)) drop-shadow(0 0 3px #fff);animation:abg 1.1s ease-in forwards}
+@keyframes abg{0%{transform:scale(.4) translateY(24px);opacity:0}20%{transform:scale(1.1);opacity:1}55%{transform:scale(1) rotate(-6deg)}70%{transform:scale(1.05) rotate(6deg)}85%{transform:scale(1.25);opacity:1;filter:brightness(2.5)}100%{transform:scale(1.4);opacity:0;filter:brightness(3)}}
+.aboom .ab1{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd76a 25%,#ff7a2a 50%,rgba(255,80,0,0) 70%);transform:scale(0);animation:abb .7s .85s ease-out forwards}
+@keyframes abb{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.aboom s{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 6px #ff9a2a;opacity:0;animation:abs .7s .88s ease-out forwards}
+@keyframes abs{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(54px) scale(.4)}}
 </style>
 </head>
 <body>
@@ -1037,13 +1035,13 @@ $("selbar").addEventListener("click",ev=>{
   addAmmo(scrapValue(lv));board[sel]=0;sel=-1;scrapAsk=-1;sfx("scrap");drainQueue();save();renderBattle();toast(`♻️ 분해 +${fmt(scrapValue(lv))} 탄약`)}
 });
 $("summon").onclick=()=>{const c=cost();if(ammo<c||freeCell()<0)return;addAmmo(-c);const lv=rollLevel();sel=-1;sfx("summon");
- if(autoOn&&lv<autoLv){if(!seen.includes(lv))seen.push(lv);const v=scrapValue(lv);addAmmo(v);autoBoom(lv,v);setTimeout(()=>sfx("scrap"),320);save();renderBattle();return}
+ if(autoOn&&lv<autoLv){if(!seen.includes(lv))seen.push(lv);const v=scrapValue(lv);addAmmo(v);autoBoom(lv,v);setTimeout(()=>sfx("scrap"),860);save();renderBattle();return}
  popCell=gainGun(lv);save();renderBattle()};
 // ===== 자동 분해: 기준 레벨 미만으로 소환되면 판에 안 놓고 펑! 탄약으로 =====
 const autoClamp=v=>Math.max(2,Math.min(cap(),v));
 function autoBoom(lv,v){const bd=$("board"),R=bd.getBoundingClientRect(),w=document.createElement("div");w.className="aboom";w.style.left=(R.left+R.width/2)+"px";w.style.top=(R.top+R.height*.45)+"px";
- w.innerHTML=`<img src="${gimg(lv)}" alt="" style="${gstyle(lv)}"><i class="ab1"></i>`+[0,45,90,135,180,225,270,315].map(a=>`<s style="--a:${a+Math.random()*20}deg"></s>`).join("")+`<b>Lv.${lv} 펑! +${fmt(v)}</b>`;
- document.body.appendChild(w);setTimeout(()=>w.remove(),1200)}
+ w.innerHTML=`<img src="${gimg(lv)}" alt="" style="${gstyle(lv)}"><i class="ab1"></i>`+[0,45,90,135,180,225,270,315].map(a=>`<s style="--a:${a+Math.random()*20}deg"></s>`).join("");
+ document.body.appendChild(w);setTimeout(()=>w.remove(),1700)}
 function autoUI(){$("autoV").textContent=`Lv.${autoLv} 미만`;$("autoSw").textContent=autoOn?"🟢 켜짐 (누르면 끄기)":"⚪ 꺼짐 (누르면 켜기)";$("autoM").disabled=autoLv<=2;$("autoP").disabled=autoLv>=cap()}
 function openAuto(){autoLv=autoClamp(autoLv||cap()-4);autoUI();$("ovAuto").classList.add("on");sfx("click")}
 $("autoM").onclick=()=>{autoLv=autoClamp(autoLv-1);autoUI();sfx("tap")};$("autoP").onclick=()=>{autoLv=autoClamp(autoLv+1);autoUI();sfx("tap")};
@@ -1409,7 +1407,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.08-0901";
+const APPVER="2026.12.08-1012";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
