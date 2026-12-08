@@ -523,7 +523,7 @@ const G={cells:24,startAmmo:30,startGuns:4,squad:5,
  summonCost:12,                                  // 소환 비용(고정. 공부해서 상한이 올라도 그대로)
  capCorrect:6,                                   // 누적 정답 6개마다 소환 상한 +1 (총 100레벨)
  summonSpan:10,                                  // 상한 아래 10단계에서 뽑힘(낮은 총은 자동 분해로 정리)
- enhMax:10,enhBase:.7,enhStep:.13,               // 소환 강화: 한 단계 위 레벨이 나올 확률 비율 0.5 → 단계마다 +0.15 (10단계면 2.0, 높은 레벨이 더 잘 나옴)
+ enhMax:10,enhBase:.65,enhStep:.05,               // 소환 강화: 한 단계 위 레벨이 나올 확률 비율 0.5 → 단계마다 +0.15 (10단계면 2.0, 높은 레벨이 더 잘 나옴)
  enhCost:e=>Math.round(20*Math.pow(1.45,e)),     // 소환 강화 비용
  scrapRate:.4,                                   // 분해 환급: 소환 비용 × 0.4 (상한보다 높은 총은 단계마다 2배)
  correctAmmo:ql=>4+Math.floor(ql/4),            // 정답 탄약: 문제 레벨 1~3 → 4, 4~7 → 5, 8~10 → 6
@@ -944,7 +944,7 @@ const squadLv=()=>topIdx().map(i=>board[i]);
 const totalDps=()=>squadLv().reduce((a,v)=>a+G.dps(v),0);
 const freeCell=()=>board.indexOf(0);
 const scrapValue=lv=>Math.max(1,Math.floor(cost()*G.scrapRate*Math.pow(2,Math.max(0,lv-cap()))));
-// 소환 확률: 상한 아래 10단계, 한 단계 위로 갈 때마다 확률 × r (r = 0.7 + 강화 단계 × 0.13)
+// 소환 확률: 상한 아래 10단계, 한 단계 위로 갈 때마다 확률 × r (r = 0.65 + 강화 단계 × 0.05)
 function summonOdds(e){const c=cap(),lo=summonLo(),r=G.enhBase+G.enhStep*(e==null?enh:e);const w=[];let s=0;for(let k=lo;k<=c;k++){const x=Math.pow(r,k-lo);w.push([k,x]);s+=x}return w.map(([k,x])=>[k,x/s])}
 function rollLevel(){let r=Math.random();const o=summonOdds();for(const [k,p] of o){r-=p;if(r<=0)return k}return o[o.length-1][0]}
 // 새 총 획득: 빈 칸에 놓고, 판이 꽉 차면 대기열로
@@ -1407,7 +1407,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.08-1012";
+const APPVER="2026.12.08-1247";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
