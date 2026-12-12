@@ -1282,12 +1282,12 @@ function renderQuiz(){
  const q=curQ;if(q&&qpermFor!==q){qperm=permOf(q);qpermFor=q}
  if(!q){$("qcard").innerHTML=qmode==="wrong"?`<div class="empty">${qsub?"이 과목엔 ":""}복수할 오답이 없어요 👏<br><button class="btn" id="qall" style="margin-top:12px">전체 문제 풀기</button></div>`:`<div class="empty">문제가 없어요</div>`;return}
  const sub=SUBJ.find(s=>s.id===q.subject),w=wrong[q.id],due=isDue(q.id),af=ammoFor(q,due);
- let h=`<div class="qmeta"><span>${esc(sub?sub.name:"")}</span>${q.topic?`<span>${esc(q.topic)}</span>`:""}${q.parent?`<span class="vt">🔄 변형</span>`:""}<span>🔫 Lv.${rewardLv(q)} · <i class="am"></i>${af.base}${af.rate<1?` (${Math.round(af.rate*100)}%)`:""}</span>${af.wk?`<span class="wk">💪 ×${G.weakBonus}</span>`:""}${w?`<span class="${due?"due":"rv"}">${due?"⏰ 복습":"❌ 오답"} ×${w.n}</span>`:""}</div>
+ let h=`<div class="qmeta"><span>${esc(sub?sub.name:"")}</span>${q.topic?`<span>${esc(q.topic)}</span>`:""}${q.parent?`<span class="vt">🔄 변형</span>`:""}<span><i class="am"></i>${af.base}${af.rate<1?` (${Math.round(af.rate*100)}%)`:""}</span>${af.wk?`<span class="wk">💪 ×${G.weakBonus}</span>`:""}${w?`<span class="${due?"due":"rv"}">${due?"⏰ 복습":"❌ 오답"} ×${w.n}</span>`:""}</div>
  <p class="qq">${mx(q.question)}</p>${qfig(q)}<div class="opts">`+qperm.map((i,pos)=>{const c=q.choices[i];let cl="";if(answered>=0){if(i===q.answer)cl="ok";else if(i===answered)cl="no"}
   return `<button class="opt ${cl}" data-i="${i}" ${answered>=0?"disabled":""}><b>${pos+1}</b><span class="oc">${copt(q,i)||`<span>${mx(c)}</span>`}${answered>=0?whyOf(q,i):""}</span></button>`}).join("")+`</div>`;
  if(answered>=0){const ok=answered===q.answer,r=lastR;
   h+=`<div class="res"><div class="rb">`+(ok
-   ?`<span class="rk ok">⭕ ${r.rev?(r.grad?"졸업 🎓":"복수 🔥"):"정답"}</span><span class="rk"><i class="am"></i>+${fmt(r.ammo)}</span><span class="rk gk">${gainTile(r.lv)}Lv.${r.lv}${r.placed>=0?"":" 📦"}</span>`
+   ?`<span class="rk ok">⭕ ${r.rev?(r.grad?"졸업 🎓":"복수 🔥"):"정답"}</span><span class="rk"><i class="am"></i>+${fmt(r.ammo)}</span>${r.lv?`<span class="rk gk">${gainTile(r.lv)}Lv.${r.lv}${r.placed>=0?"":" 📦"}</span>`:""}`
    :`<span class="rk no">❌ 오답노트 +1</span>`)+`</div>`+
   `<p><b>해설</b> ${mx(q.explanation||"")}</p><button class="btn" id="qnext">다음 문제</button></div>`}
  $("qcard").innerHTML=h;
@@ -1307,8 +1307,8 @@ $("qcard").addEventListener("click",ev=>{
   // 오답 복수 = 보통 정답과 같은 보상(더 크지 않게). 틀린 문제는 반복 횟수가 0이라 자연히 100%
   if(rev){revenge++;if(w.st>=1||G.reviewDays.length<2)grad=true;if(grad)delete wrong[q.id];else wrong[q.id]={...w,st:1,due:Date.now()+DAY*G.reviewDays[1]}}
   qc[q.id]=(qc[q.id]|0)+1;
-  const lv=rewardLv(q),a=af.base+bonus;
-  const placed=gainGun(lv);popCell=placed;addAmmo(a);lastR={ammo:a,bonus,rev,grad,lv,placed};
+  const a=af.base+bonus;   // 정답 보상은 탄약만(총 지급은 너무 쉬워져서 12/12 뺌)
+  addAmmo(a);lastR={ammo:a,bonus,rev,grad,lv:0,placed:-1};
   sfx("right");setTimeout(()=>sfx("coin"),250);dqHit({solve:1,ok:1,sub:q.subject,rev:rev&&due,stk:streak});
  }else{const dd=isDue(q.id);markWrong(q);streak=0;subStat(q,false);sfx("wrong");dqHit({solve:1,rev:dd})}
  save();wbadge();renderQuiz();
@@ -1407,7 +1407,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 try{const cur=localStorage.getItem(KEY2),bak=localStorage.getItem(KEY2+".bak");let bad=!cur;if(cur){try{const o=JSON.parse(cur);bad=!o||typeof o!=="object"}catch(e){bad=true}}
  if(bad&&bak){JSON.parse(bak);localStorage.setItem(KEY2,bak)}}catch(e){}
 // ===== 앱 버전과 업데이트 =====
-const APPVER="2026.12.08-1247";
+const APPVER="2026.12.13-0301";
 $("ver").textContent="버전 "+APPVER;
 if(window.fetch)fetch("questions.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||validQB(d)||!d.meta||!Array.isArray(d.meta.subjects))return;QB0.meta=d.meta;QB0.questions=d.questions;
